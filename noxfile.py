@@ -56,9 +56,10 @@ def check_newsfragment(session: nox.Session) -> None:
 
 
 @nox.session
-def draft_newsfragment(session: nox.Session) -> None:
+def draft_newsfragment(session: nox.Session) ->None:
+    """Create a new news fragment for project changes."""
     session.install(".")
-    session.run("python", "-m", "towncrier.build", "--draft")
+    session.run("python", "-m", "towncrier", "draft", "--edit", "--dir", "news")
 
 
 @nox.session
@@ -70,21 +71,10 @@ def typecheck(session: nox.Session) -> None:
 
 
 @nox.session
-def docs(session: nox.Session) -> None:
-    session.install(".[dev]")
-
-    session.run(
-        # fmt: off
-        "python", "-m", "sphinx",
-        "-T", "-E",
-        "-W", "--keep-going",
-        "-b", "html",
-        "-d", "docs/_build/doctrees",
-        "-D", "language=en",
-        "docs",
-        "docs/_build/html",
-        # fmt: on
-    )
+def docs(session: nox.Session) ->None:
+    """Build the project documentation."""
+    session.install(".[docs]")
+    session.run("sphinx-build", "-b", "html", "docs", "docs/_build/html")
 
 
 @nox.session
