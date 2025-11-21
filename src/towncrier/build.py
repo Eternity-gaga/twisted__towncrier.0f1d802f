@@ -137,7 +137,7 @@ def _main(
 
 def __main(
     draft: bool,
-    directory: str | None,
+    directory: None | str,
     config_file: str | None,
     project_name: str | None,
     project_version: str | None,
