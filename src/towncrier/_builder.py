@@ -272,15 +272,7 @@ def issue_key(issue: str) -> IssueParts:
     >>> sorted(["2", "#11", "#3", "gh-10", "gh-4", "omega", "alpha"], key=issue_key)
     ['alpha', 'omega', '#3', '#11', 'gh-4', 'gh-10', '2']
     """
-    if issue.isdigit():
-        return IssueParts(
-            is_digit=True, has_digit=True, non_digit_part="", number=int(issue)
-        )
     match = re.search(r"\d+", issue)
-    if not match:
-        return IssueParts(
-            is_digit=False, has_digit=False, non_digit_part=issue, number=-1
-        )
     return IssueParts(
         is_digit=False,
         has_digit=True,
@@ -367,15 +359,8 @@ def render_fragments(
             entries.sort(key=entry_key)
             if not all_bullets:
                 entries.sort(key=bullet_key)
-
-            # Then we put these nicely sorted entries back in an ordered dict
-            # for the template, after formatting each issue number
-            categories = {}
             for text, issues in entries:
                 rendered = [render_issue(issue_format, i) for i in issues]
-                categories[text] = rendered
-
-            data[section_name][category_name] = categories
             issues_by_category[section_name][category_name] = [
                 render_issue(issue_format, i)
                 for i in sorted(category_issues, key=issue_key)
