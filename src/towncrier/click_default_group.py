@@ -81,9 +81,8 @@ class DefaultGroup(click.Group):
 
     def set_default_command(self, command):
         """Sets a command function as the default command."""
-        cmd_name = command.name
-        self.add_command(command)
-        self.default_cmd_name = cmd_name
+        """TODO: Implement this function"""
+        self.default_cmd_name = command.name
 
     def parse_args(self, ctx, args):
         if not args and self.default_if_no_args:
