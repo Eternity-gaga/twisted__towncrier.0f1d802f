@@ -81,10 +81,15 @@ class FragmentsPath:
             )
             self.append_directory = "newsfragments"
 
-    def __call__(self, section_directory: str = "") -> str:
-        return os.path.join(
-            self.base_directory, section_directory, self.append_directory
-        )
+    def __call__(self, section_directory: str='') ->str:
+        """Return the full path to the fragments directory for the given section.
+
+        If no section is provided, returns the path to the default fragments directory.
+        """
+        path = os.path.join(self.base_directory, section_directory)
+        if self.append_directory:
+            path = os.path.join(path, self.append_directory)
+        return path
 
 
 # Returns a structure like:
@@ -319,103 +324,78 @@ def render_issue(issue_format: str | None, issue: str) -> str:
         return issue_format.format(issue=issue)
 
 
-def render_fragments(
-    template: str,
-    issue_format: str | None,
-    fragments: Mapping[str, Mapping[str, Mapping[str, Sequence[str]]]],
-    definitions: Mapping[str, Mapping[str, Any]],
-    underlines: Sequence[str],
-    wrap: bool,
-    versiondata: Mapping[str, str],
-    top_underline: str = "=",
-    all_bullets: bool = False,
-    render_title: bool = True,
-) -> str:
+def render_fragments(template: str, issue_format: (str | None), fragments:
+    Mapping[str, Mapping[str, Mapping[str, Sequence[str]]]], definitions:
+    Mapping[str, Mapping[str, Any]], underlines: Sequence[str], wrap: bool,
+    versiondata: Mapping[str, str], top_underline: str='=', all_bullets:
+    bool=False, render_title: bool=True) ->str:
     """
     Render the fragments into a news file.
     """
-
     jinja_template = Template(template, trim_blocks=True)
+    top_line = jinja_template.render(**versiondata)
 
-    data: dict[str, dict[str, dict[str, list[str]]]] = {}
-    issues_by_category: dict[str, dict[str, list[str]]] = {}
+    if not render_title:
+        top_line = ""
 
-    for section_name, section_value in fragments.items():
-        data[section_name] = {}
-        issues_by_category[section_name] = {}
+    output = [top_line]
+    if render_title:
+        output.append(top_underline * len(top_line))
 
-        for category_name, category_value in section_value.items():
-            category_issues: set[str] = set()
-            # Suppose we start with an ordering like this:
-            #
-            # - Fix the thing (#7, #123, #2)
-            # - Fix the other thing (#1)
+    sections = []
+    for section_name, section_fragments in fragments.items():
+        if not section_fragments:
+            continue
 
-            # First we sort the issues inside each line:
-            #
-            # - Fix the thing (#2, #7, #123)
-            # - Fix the other thing (#1)
-            entries = []
-            for text, issues in category_value.items():
-                entries.append((text, sorted(issues, key=issue_key)))
-                category_issues.update(issues)
+        sections.append(section_name)
 
-            # Then we sort the lines:
-            #
-            # - Fix the other thing (#1)
-            # - Fix the thing (#2, #7, #123)
-            entries.sort(key=entry_key)
-            if not all_bullets:
-                entries.sort(key=bullet_key)
+        if section_name:
+            section_title = section_name
+            output.append("")
+            output.append(section_title)
+            try:
+                output.append(underlines[len(sections) - 1] * len(section_title))
+            except IndexError:
+                output.append("-" * len(section_title))
 
-            # Then we put these nicely sorted entries back in an ordered dict
-            # for the template, after formatting each issue number
-            categories = {}
-            for text, issues in entries:
-                rendered = [render_issue(issue_format, i) for i in issues]
-                categories[text] = rendered
+        for category_name, category_fragments in sorted(section_fragments.items()):
+            category_title = definitions[category_name]["name"]
+            output.append("")
+            output.append(category_title)
+            output.append("^" * len(category_title))
 
-            data[section_name][category_name] = categories
-            issues_by_category[section_name][category_name] = [
-                render_issue(issue_format, i)
-                for i in sorted(category_issues, key=issue_key)
-            ]
-
-    done = []
-
-    def get_indent(text: str) -> str:
-        # If bullets are not assumed and we wrap, the subsequent
-        # indentation depends on whether or not this is a bullet point.
-        # (it is probably usually best to disable wrapping in that case)
-        if all_bullets or text[:2] == "- " or text[:2] == "* ":
-            return "  "
-        elif text[:3] == "#. ":
-            return "   "
-        return ""
-
-    res = jinja_template.render(
-        render_title=render_title,
-        sections=data,
-        definitions=definitions,
-        underlines=underlines,
-        versiondata=versiondata,
-        top_underline=top_underline,
-        get_indent=get_indent,  # simplify indentation in the jinja template.
-        issues_by_category=issues_by_category,
-    )
-
-    for line in res.split("\n"):
-        if wrap:
-            done.append(
-                textwrap.fill(
-                    line,
-                    width=79,
-                    subsequent_indent=get_indent(line),
-                    break_long_words=False,
-                    break_on_hyphens=False,
-                )
+            entries = sorted(
+                category_fragments.items(),
+                key=entry_key,
             )
-        else:
-            done.append(line)
+            entries.sort(key=bullet_key)
 
-    return "\n".join(done)
+            for text, issues in entries:
+                if issues:
+                    issue_list = ", ".join(
+                        sorted(
+                            (render_issue(issue_format, issue) for issue in issues),
+                            key=issue_key,
+                        )
+                    )
+                    if text:
+                        line = f"- {issue_list}: {text}"
+                    else:
+                        line = f"- {issue_list}"
+                else:
+                    if all_bullets and text:
+                        line = f"- {text}"
+                    else:
+                        line = text
+
+                if wrap:
+                    line = textwrap.fill(
+                        line,
+                        width=79,
+                        break_long_words=False,
+                        break_on_hyphens=False,
+                    )
+
+                output.append(line)
+
+    return "\n".join(output).strip() + "\n"

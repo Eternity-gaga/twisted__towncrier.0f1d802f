@@ -19,8 +19,6 @@ from ._settings import config_option_help, load_config_from_options
 
 
 def _get_default_compare_branch(branches: Container[str]) -> str | None:
-    if "origin/main" in branches:
-        return "origin/main"
     if "origin/master" in branches:
         warn(
             'Using "origin/master" as default compare branch is deprecated '
