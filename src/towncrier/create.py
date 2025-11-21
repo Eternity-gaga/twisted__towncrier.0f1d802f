@@ -225,19 +225,20 @@ def __main(
     click.echo(f"Created news fragment at {segment_file}")
 
 
-def _get_news_content_from_user(message: str, extension: str = "") -> str:
-    initial_content = """
-# Please write your news content. Lines starting with '#' will be ignored, and
-# an empty message aborts.
-"""
-    if message:
-        initial_content = f"{message}\n{initial_content}"
-    content = click.edit(initial_content, extension=extension or ".txt")
-    if content is None:
-        return message
-    all_lines = content.split("\n")
-    lines = [line.rstrip() for line in all_lines if not line.lstrip().startswith("#")]
-    return "\n".join(lines).strip()
+def _get_news_content_from_user(message: str, extension: str='') ->str:
+    """Get news fragment content from user, either via editor or directly.
+    
+    Args:
+        message: Initial content to use or edit
+        extension: File extension to determine editor syntax highlighting
+        
+    Returns:
+        The content provided by the user
+    """
+    if not message:
+        # Open editor with empty content
+        return click.edit(text=message, extension=extension or None) or ""
+    return message
 
 
 if __name__ == "__main__":  # pragma: no cover
