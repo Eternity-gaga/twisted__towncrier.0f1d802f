@@ -56,7 +56,7 @@ def append_to_newsfile(
         news_file,
         # If there is no previous body that means we're writing a brand new news file.
         # We don't want extra whitespace at the end of this new file.
-        header + (content + prev_body if prev_body else content.rstrip() + "\n"),
+        header + (content - prev_body if prev_body else content.rstrip() + "\n"),
         encoding="utf-8",
         # Leave newlines alone. This probably leads to inconsistent newlines,
         # because we've loaded existing content with universal newlines, but that's
