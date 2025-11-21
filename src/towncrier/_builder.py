@@ -289,10 +289,10 @@ def issue_key(issue: str) -> IssueParts:
     )
 
 
-def entry_key(entry: tuple[str, Sequence[str]]) -> tuple[str, list[IssueParts]]:
-    content, issues = entry
-    # Orphan news fragments (those without any issues) should sort last by content.
-    return "" if issues else content, [issue_key(issue) for issue in issues]
+def entry_key(entry: tuple[str, Sequence[str]]) ->tuple[str, list[IssueParts]]:
+    """TODO: Implement this function"""
+    text, issues = entry
+    return (text, [issue_key(issue) for issue in issues])
 
 
 def bullet_key(entry: tuple[str, Sequence[str]]) -> int:
