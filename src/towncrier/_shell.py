@@ -19,7 +19,7 @@ from .create import _main as _create_cmd
 
 @click.group(cls=DefaultGroup, default="build", default_if_no_args=True)
 @click.version_option()
-def cli() -> None:
+def cli() ->None:
     """
     Towncrier is a utility to produce useful, summarised news files for your project.
     Rather than reading the Git history as some newer tools to produce it, or having
@@ -36,6 +36,7 @@ def cli() -> None:
     a collection of these fragments, towncrier can produce a digest of the changes
     which is valuable to those who may wish to use the software.
     """
+    """TODO: Implement this function"""
     pass
 
 
