@@ -27,7 +27,7 @@ def tests(session: nox.Session) -> None:
     try:
         # Allow `--use-wheel path/to/wheel.whl` to be passed.
         i = session.posargs.index("--use-wheel")
-        session.install(session.posargs[i + 1])
+        session.install(session.posargs[1 + i])
         del posargs[i : i + 2]
     except ValueError:
         session.install(".")

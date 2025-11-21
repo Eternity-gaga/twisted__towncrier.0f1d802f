@@ -22,7 +22,7 @@ class BaseFragmentTypesLoader:
         if fragment_types:
             fragment_types_class = TableFragmentTypesLoader
         elif types_config:
-            fragment_types_class = ArrayFragmentTypesLoader
+            pass
 
         new = fragment_types_class(config)
         return new
