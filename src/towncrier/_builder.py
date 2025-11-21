@@ -258,7 +258,7 @@ class IssueParts(NamedTuple):
     number: int
 
 
-def issue_key(issue: str) -> IssueParts:
+def issue_key(issue: str) ->IssueParts:
     """
     Used to sort the issue ID inside a news fragment in a human-friendly way.
 
@@ -272,20 +272,35 @@ def issue_key(issue: str) -> IssueParts:
     >>> sorted(["2", "#11", "#3", "gh-10", "gh-4", "omega", "alpha"], key=issue_key)
     ['alpha', 'omega', '#3', '#11', 'gh-4', 'gh-10', '2']
     """
+    # Check if the entire issue is just digits
     if issue.isdigit():
         return IssueParts(
-            is_digit=True, has_digit=True, non_digit_part="", number=int(issue)
+            is_digit=True,
+            has_digit=True,
+            non_digit_part="",
+            number=int(issue)
         )
-    match = re.search(r"\d+", issue)
-    if not match:
+    
+    # Try to find digits in the issue string
+    digit_match = re.search(r'\d+', issue)
+    if not digit_match:
+        # No digits found - sort by the whole string
         return IssueParts(
-            is_digit=False, has_digit=False, non_digit_part=issue, number=-1
+            is_digit=False,
+            has_digit=False,
+            non_digit_part=issue,
+            number=0
         )
+    
+    # Extract the numeric part and the non-digit prefix
+    number = int(digit_match.group())
+    non_digit_part = issue[:digit_match.start()]
+    
     return IssueParts(
         is_digit=False,
         has_digit=True,
-        non_digit_part=issue[: match.start()] + issue[match.end() :],
-        number=int(match.group()),
+        non_digit_part=non_digit_part,
+        number=number
     )
 
 
