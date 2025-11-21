@@ -21,41 +21,28 @@ from towncrier._settings.load import Config
 
 # Returns issue, category and counter or (None, None, None) if the basename
 # could not be parsed or doesn't contain a valid category.
-def parse_newfragment_basename(
-    basename: str, frag_type_names: Iterable[str]
-) -> tuple[str, str, int] | tuple[None, None, None]:
-    invalid = (None, None, None)
-    parts = basename.split(".")
-
-    if len(parts) == 1:
-        return invalid
-
-    # There are at least 2 parts. Search for a valid category from the second
-    # part onwards starting at the back.
-    # The category is used as the reference point in the parts list to later
-    # infer the issue number and counter value.
-    for i in reversed(range(1, len(parts))):
-        if parts[i] in frag_type_names:
-            # Current part is a valid category according to given definitions.
-            category = parts[i]
-            # Use all previous parts as the issue number.
-            # NOTE: This allows news fragment names like fix-1.2.3.feature or
-            # something-cool.feature.ext for projects that don't use issue
-            # numbers in news fragment names.
-            issue = ".".join(parts[0:i]).strip()
-            # If the issue is an integer, remove any leading zeros (to resolve
-            # issue #126).
-            if issue.isdigit():
-                issue = str(int(issue))
-            counter = 0
-            # Use the following part as the counter if it exists and is a valid
-            # digit.
-            if len(parts) > (i + 1) and parts[i + 1].isdigit():
-                counter = int(parts[i + 1])
-            return issue, category, counter
-    else:
-        # No valid category found.
-        return invalid
+def parse_newfragment_basename(basename: str, frag_type_names: Iterable[str]
+    ) ->(tuple[str, str, int] | tuple[None, None, None]):
+    """Parse a news fragment filename into its components (issue, category, counter)."""
+    parts = basename.split('.')
+    if len(parts) != 3:
+        return (None, None, None)
+    
+    issue, category, counter_str = parts
+    
+    # Validate category is in allowed types
+    if category not in frag_type_names:
+        return (None, None, None)
+    
+    # Validate counter is a positive integer
+    try:
+        counter = int(counter_str)
+        if counter <= 0:
+            return (None, None, None)
+    except ValueError:
+        return (None, None, None)
+    
+    return (issue, category, counter)
 
 
 class FragmentsPath:
@@ -81,10 +68,15 @@ class FragmentsPath:
             )
             self.append_directory = "newsfragments"
 
-    def __call__(self, section_directory: str = "") -> str:
-        return os.path.join(
-            self.base_directory, section_directory, self.append_directory
-        )
+    def __call__(self, section_directory: str='') ->str:
+        """Return the full path to the fragments directory for the given section.
+
+        If no section is provided, returns the path to the default fragments directory.
+        """
+        path = os.path.join(self.base_directory, section_directory)
+        if self.append_directory:
+            path = os.path.join(path, self.append_directory)
+        return path
 
 
 # Returns a structure like:
@@ -258,7 +250,7 @@ class IssueParts(NamedTuple):
     number: int
 
 
-def issue_key(issue: str) -> IssueParts:
+def issue_key(issue: str) ->IssueParts:
     """
     Used to sort the issue ID inside a news fragment in a human-friendly way.
 
@@ -272,20 +264,35 @@ def issue_key(issue: str) -> IssueParts:
     >>> sorted(["2", "#11", "#3", "gh-10", "gh-4", "omega", "alpha"], key=issue_key)
     ['alpha', 'omega', '#3', '#11', 'gh-4', 'gh-10', '2']
     """
+    # Check if the entire issue is just digits
     if issue.isdigit():
         return IssueParts(
-            is_digit=True, has_digit=True, non_digit_part="", number=int(issue)
+            is_digit=True,
+            has_digit=True,
+            non_digit_part="",
+            number=int(issue)
         )
-    match = re.search(r"\d+", issue)
-    if not match:
+    
+    # Try to find digits in the issue string
+    digit_match = re.search(r'\d+', issue)
+    if not digit_match:
+        # No digits found - sort by the whole string
         return IssueParts(
-            is_digit=False, has_digit=False, non_digit_part=issue, number=-1
+            is_digit=False,
+            has_digit=False,
+            non_digit_part=issue,
+            number=0
         )
+    
+    # Extract the numeric part and the non-digit prefix
+    number = int(digit_match.group())
+    non_digit_part = issue[:digit_match.start()]
+    
     return IssueParts(
         is_digit=False,
         has_digit=True,
-        non_digit_part=issue[: match.start()] + issue[match.end() :],
-        number=int(match.group()),
+        non_digit_part=non_digit_part,
+        number=number
     )
 
 
@@ -367,15 +374,8 @@ def render_fragments(
             entries.sort(key=entry_key)
             if not all_bullets:
                 entries.sort(key=bullet_key)
-
-            # Then we put these nicely sorted entries back in an ordered dict
-            # for the template, after formatting each issue number
-            categories = {}
             for text, issues in entries:
                 rendered = [render_issue(issue_format, i) for i in issues]
-                categories[text] = rendered
-
-            data[section_name][category_name] = categories
             issues_by_category[section_name][category_name] = [
                 render_issue(issue_format, i)
                 for i in sorted(category_issues, key=issue_key)
