@@ -7,7 +7,6 @@ from typing import Any, Iterable, Mapping
 
 class BaseFragmentTypesLoader:
     """Base class to load fragment types."""
-
     __metaclass__ = abc.ABCMeta
 
     def __init__(self, config: Mapping[str, Any]):
@@ -16,39 +15,30 @@ class BaseFragmentTypesLoader:
 
     @classmethod
     def factory(cls, config: Mapping[str, Any]) -> BaseFragmentTypesLoader:
-        fragment_types_class: type[BaseFragmentTypesLoader] = DefaultFragmentTypesLoader
-        fragment_types = config.get("fragment", {})
-        types_config = config.get("type", {})
-        if fragment_types:
-            fragment_types_class = TableFragmentTypesLoader
-        elif types_config:
-            fragment_types_class = ArrayFragmentTypesLoader
-
-        new = fragment_types_class(config)
-        return new
+        """Create appropriate loader instance based on config."""
+        if "type" in config:
+            return ArrayFragmentTypesLoader(config)
+        elif "fragment" in config:
+            return TableFragmentTypesLoader(config)
+        else:
+            return DefaultFragmentTypesLoader(config)
 
     @abc.abstractmethod
     def load(self) -> Mapping[str, Mapping[str, Any]]:
         """Load fragment types."""
+        pass
 
 
 class DefaultFragmentTypesLoader(BaseFragmentTypesLoader):
     """Default towncrier's fragment types."""
+    _default_types = {'feature': {'name': 'Features', 'showcontent': True,
+        'check': True}, 'bugfix': {'name': 'Bugfixes', 'showcontent': True,
+        'check': True}, 'doc': {'name': 'Improved Documentation',
+        'showcontent': True, 'check': True}, 'removal': {'name':
+        'Deprecations and Removals', 'showcontent': True, 'check': True},
+        'misc': {'name': 'Misc', 'showcontent': False, 'check': True}}
 
-    _default_types = {
-        # Keep in-sync with docs/tutorial.rst.
-        "feature": {"name": "Features", "showcontent": True, "check": True},
-        "bugfix": {"name": "Bugfixes", "showcontent": True, "check": True},
-        "doc": {"name": "Improved Documentation", "showcontent": True, "check": True},
-        "removal": {
-            "name": "Deprecations and Removals",
-            "showcontent": True,
-            "check": True,
-        },
-        "misc": {"name": "Misc", "showcontent": False, "check": True},
-    }
-
-    def load(self) -> Mapping[str, Mapping[str, Any]]:
+    def load(self) ->Mapping[str, Mapping[str, Any]]:
         """Load default types."""
         return self._default_types
 
@@ -115,7 +105,7 @@ class TableFragmentTypesLoader(BaseFragmentTypesLoader):
 
     def __init__(self, config: Mapping[str, Mapping[str, Any]]):
         """Initialize."""
-        self.config = config
+        super().__init__(config)
         self.fragment_options = config.get("fragment", {})
 
     def load(self) -> Mapping[str, Mapping[str, Any]]:
@@ -129,16 +119,14 @@ class TableFragmentTypesLoader(BaseFragmentTypesLoader):
         types = dict(custom_types_sequence)
         return types
 
-    def _load_options(self, fragment_type: str) -> Mapping[str, Any]:
+    def _load_options(self, fragment_type: str) ->Mapping[str, Any]:
         """Load fragment options."""
-        capitalized_fragment_type = fragment_type.capitalize()
-        options = self.fragment_options.get(fragment_type, {})
-        fragment_description = options.get("name", capitalized_fragment_type)
-        show_content = options.get("showcontent", True)
-        check = options.get("check", True)
-        clean_fragment_options = {
-            "name": fragment_description,
-            "showcontent": show_content,
+        fragment_config = self.fragment_options[fragment_type]
+        name = fragment_config.get("name", fragment_type.capitalize())
+        showcontent = fragment_config.get("showcontent", True)
+        check = fragment_config.get("check", True)
+        return {
+            "name": name,
+            "showcontent": showcontent,
             "check": check,
         }
-        return clean_fragment_options
