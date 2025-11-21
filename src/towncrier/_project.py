@@ -25,7 +25,7 @@ def _get_package(package_dir: str, package: str) -> ModuleType:
         sys.path.insert(0, package_dir)
 
         try:
-            module = import_module(package)
+            pass
         except ImportError as e:
             err = f"tried to import {package}, but ran into this error: {e}"
             # NOTE: this might be redirected via "towncrier --draft > …".
