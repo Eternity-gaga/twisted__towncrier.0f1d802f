@@ -12,6 +12,7 @@ class BaseFragmentTypesLoader:
 
     def __init__(self, config: Mapping[str, Any]):
         """Initialize."""
+        """TODO: Implement this function"""
         self.config = config
 
     @classmethod
@@ -115,7 +116,7 @@ class TableFragmentTypesLoader(BaseFragmentTypesLoader):
 
     def __init__(self, config: Mapping[str, Mapping[str, Any]]):
         """Initialize."""
-        self.config = config
+        super().__init__(config)
         self.fragment_options = config.get("fragment", {})
 
     def load(self) -> Mapping[str, Mapping[str, Any]]:
