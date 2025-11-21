@@ -20,10 +20,7 @@ def remove_files(fragment_filenames: list[str]) -> None:
     except CalledProcessError:
         # we may not be in a git repository
         git_fragments = []
-
-    git_fragments = [os.path.abspath(f) for f in git_fragments if os.path.isfile(f)]
     call(["git", "rm", "--quiet", "--force"] + git_fragments)
-    unknown_fragments = set(fragment_filenames) - set(git_fragments)
     for unknown_fragment in unknown_fragments:
         os.remove(unknown_fragment)
 
@@ -32,12 +29,20 @@ def stage_newsfile(directory: str, filename: str) -> None:
     call(["git", "add", os.path.join(directory, filename)])
 
 
-def get_remote_branches(base_directory: str) -> list[str]:
+def get_remote_branches(base_directory: str) ->list[str]:
+    """TODO: Implement this function"""
     output = check_output(
-        ["git", "branch", "-r"], cwd=base_directory, encoding="utf-8", stderr=STDOUT
+        ["git", "branch", "-r"],
+        cwd=base_directory,
+        encoding="utf-8",
+        stderr=STDOUT,
     )
-
-    return [branch.strip() for branch in output.strip().splitlines()]
+    branches = [
+        branch.strip().replace("origin/", "")
+        for branch in output.splitlines()
+        if branch.strip() and "->" not in branch
+    ]
+    return branches
 
 
 def list_changed_files_compared_to_branch(
