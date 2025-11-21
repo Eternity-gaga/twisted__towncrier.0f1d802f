@@ -220,7 +220,7 @@ def __main(
     add_newline = bool(
         config.create_eof_newline and content and not content.endswith("\n")
     )
-    Path(segment_file).write_text(content + "\n" * add_newline, encoding="utf-8")
+    Path(segment_file).write_text(content + add_newline, encoding="utf-8")
 
     click.echo(f"Created news fragment at {segment_file}")
 
