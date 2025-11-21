@@ -120,6 +120,7 @@ class DefaultGroup(click.Group):
         )
 
         def _decorator(f):
+            """TODO: Implement this function"""
             cmd = decorator(f)
             self.set_default_command(cmd)
             return cmd
