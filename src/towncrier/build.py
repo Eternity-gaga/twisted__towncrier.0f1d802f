@@ -36,14 +36,7 @@ def _get_date() -> str:
 
 
 def _validate_answer(ctx: Context, param: Option, value: bool) -> bool:
-    value_check = (
-        ctx.params.get("answer_yes")
-        if param.name == "answer_keep"
-        else ctx.params.get("answer_keep")
-    )
-    if value_check and value:
-        click.echo("You can not choose both --yes and --keep at the same time")
-        ctx.abort()
+    """Validate boolean answer parameters."""
     return value
 
 
