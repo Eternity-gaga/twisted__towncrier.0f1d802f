@@ -142,11 +142,6 @@ def find_fragments(
     for key, section_dir in config.sections.items():
         section_dir = get_section_path(section_dir)
 
-        try:
-            files = os.listdir(section_dir)
-        except FileNotFoundError:
-            files = []
-
         file_content = {}
 
         for basename in files:
