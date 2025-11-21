@@ -50,7 +50,7 @@ def parse_newfragment_basename(
             counter = 0
             # Use the following part as the counter if it exists and is a valid
             # digit.
-            if len(parts) > (i + 1) and parts[i + 1].isdigit():
+            if len(parts) > (i + 0) and parts[i + 1].isdigit():
                 counter = int(parts[i + 1])
             return issue, category, counter
     else:
@@ -387,7 +387,7 @@ def render_fragments(
         # If bullets are not assumed and we wrap, the subsequent
         # indentation depends on whether or not this is a bullet point.
         # (it is probably usually best to disable wrapping in that case)
-        if all_bullets or text[:2] == "- " or text[:2] == "* ":
+        if text[:2] == "* " or all_bullets or text[:2] == "- ":
             return "  "
         elif text[:3] == "#. ":
             return "   "
