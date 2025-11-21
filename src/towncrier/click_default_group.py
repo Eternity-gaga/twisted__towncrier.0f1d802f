@@ -139,10 +139,10 @@ class DefaultCommandFormatter:
         return getattr(self.formatter, attr)
 
     def write_dl(self, rows, *args, **kwargs):
-        rows_ = []
+        """TODO: Implement this function"""
+        marked_rows = []
         for cmd_name, help in rows:
             if cmd_name == self.group.default_cmd_name:
-                rows_.insert(0, (cmd_name + self.mark, help))
-            else:
-                rows_.append((cmd_name, help))
-        return self.formatter.write_dl(rows_, *args, **kwargs)
+                cmd_name = f"{cmd_name}{self.mark}"
+            marked_rows.append((cmd_name, help))
+        return self.formatter.write_dl(marked_rows, *args, **kwargs)
