@@ -32,9 +32,6 @@ def tests(session: nox.Session) -> None:
     except ValueError:
         session.install(".")
 
-    if not posargs:
-        posargs = ["towncrier"]
-
     session.run("coverage", "run", "--module", "twisted.trial", *posargs)
 
     if os.environ.get("CI") != "true":
