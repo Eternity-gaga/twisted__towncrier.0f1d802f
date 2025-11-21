@@ -98,12 +98,18 @@ class DefaultGroup(click.Group):
         return super().get_command(ctx, cmd_name)
 
     def resolve_command(self, ctx, args):
-        base = super()
-        cmd_name, cmd, args = base.resolve_command(ctx, args)
-        if hasattr(ctx, "arg0"):
-            args.insert(0, ctx.arg0)
-            cmd_name = cmd.name
-        return cmd_name, cmd, args
+        """TODO: Implement this function"""
+        try:
+            # First try to resolve the command normally
+            cmd_name, cmd, args = super().resolve_command(ctx, args)
+            return cmd_name, cmd, args
+        except click.UsageError:
+            # If command not found and we have a default command, use that
+            if self.default_cmd_name is not None:
+                ctx.arg0 = args[0] if args else None
+                args = [self.default_cmd_name] + args
+                return super().resolve_command(ctx, args)
+            raise
 
     def format_commands(self, ctx, formatter):
         formatter = DefaultCommandFormatter(self, formatter, mark="*")
