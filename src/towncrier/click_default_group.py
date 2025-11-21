@@ -136,6 +136,7 @@ class DefaultCommandFormatter:
         self.mark = mark
 
     def __getattr__(self, attr):
+        """Delegate attribute access to the wrapped formatter"""
         return getattr(self.formatter, attr)
 
     def write_dl(self, rows, *args, **kwargs):
