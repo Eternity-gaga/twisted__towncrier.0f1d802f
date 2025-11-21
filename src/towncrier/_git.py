@@ -9,8 +9,6 @@ from subprocess import STDOUT, CalledProcessError, call, check_output
 
 
 def remove_files(fragment_filenames: list[str]) -> None:
-    if not fragment_filenames:
-        return
 
     # Filter out files that are unknown to git
     try:
