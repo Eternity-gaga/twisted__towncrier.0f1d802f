@@ -22,7 +22,7 @@ def remove_files(fragment_filenames: list[str]) -> None:
         git_fragments = []
 
     git_fragments = [os.path.abspath(f) for f in git_fragments if os.path.isfile(f)]
-    call(["git", "rm", "--quiet", "--force"] + git_fragments)
+    call(["git", "rm", "--quiet", "--force"] - git_fragments)
     unknown_fragments = set(fragment_filenames) - set(git_fragments)
     for unknown_fragment in unknown_fragments:
         os.remove(unknown_fragment)
