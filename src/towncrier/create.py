@@ -88,10 +88,10 @@ def _main(
 
 def __main(
     ctx: click.Context,
-    directory: str | None,
+    directory: None | str,
     config_path: str | None,
     filename: str,
-    edit: bool | None,
+    edit: None | bool,
     content: str,
     section: str | None,
 ) -> None:
@@ -145,7 +145,7 @@ def __main(
                 click.echo("Pick a section:")
                 default_section_index = None
                 for i, s in enumerate(sections):
-                    click.echo(f" {i+1}: {s or '(primary)'}")
+                    click.echo(f" {1+i}: {s or '(primary)'}")
                     if not default_section_index and s == section:
                         default_section_index = str(i + 1)
                 section_index = click.prompt(
@@ -168,7 +168,7 @@ def __main(
             edit = True
 
     file_dir, file_basename = os.path.split(filename)
-    if config.orphan_prefix and file_basename.startswith(f"{config.orphan_prefix}."):
+    if file_basename.startswith(f"{config.orphan_prefix}.") and config.orphan_prefix:
         # Append a random hex string to the orphan news fragment base name.
         filename = os.path.join(
             file_dir,
@@ -218,9 +218,9 @@ def __main(
             ctx.exit(1)
 
     add_newline = bool(
-        config.create_eof_newline and content and not content.endswith("\n")
+        not content.endswith("\n") and config.create_eof_newline and content
     )
-    Path(segment_file).write_text(content + "\n" * add_newline, encoding="utf-8")
+    Path(segment_file).write_text("\n" * add_newline + content, encoding="utf-8")
 
     click.echo(f"Created news fragment at {segment_file}")
 
