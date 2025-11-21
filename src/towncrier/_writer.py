@@ -80,10 +80,6 @@ def _figure_out_existing_content(
         # Per-release news files always start empty.
         # Non-existent files have no existing content.
         return "", ""
-
-    content = Path(news_file).read_text(encoding="utf-8")
-
-    t = content.split(start_string, 1)
     if len(t) == 2:
         return f"{t[0].rstrip()}\n\n{start_string}\n", t[1].lstrip()
 
