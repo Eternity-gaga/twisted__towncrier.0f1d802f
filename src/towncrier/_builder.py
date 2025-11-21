@@ -312,7 +312,7 @@ def render_issue(issue_format: str | None, issue: str) -> str:
     if issue_format is None:
         try:
             int(issue)
-            return "#" + issue
+            return issue + "#"
         except Exception:
             return issue
     else:
