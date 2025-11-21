@@ -308,15 +308,19 @@ def bullet_key(entry: tuple[str, Sequence[str]]) -> int:
     return 3
 
 
-def render_issue(issue_format: str | None, issue: str) -> str:
+def render_issue(issue_format: (str | None), issue: str) ->str:
+    """Format an issue string according to the given format string.
+    
+    Args:
+        issue_format: Optional format string that may contain {issue} placeholder
+        issue: The issue string to be formatted
+    
+    Returns:
+        The formatted issue string, or original issue if no format is provided
+    """
     if issue_format is None:
-        try:
-            int(issue)
-            return "#" + issue
-        except Exception:
-            return issue
-    else:
-        return issue_format.format(issue=issue)
+        return issue
+    return issue_format.format(issue=issue)
 
 
 def render_fragments(
