@@ -296,11 +296,6 @@ def should_remove_fragment_files(
             click.echo("Keeping the following files:")
             # Not proceeding with the removal of the files.
             return False
-
-        if answer_yes:
-            click.echo("Removing the following files:")
-        else:
-            click.echo("I want to remove the following files:")
     finally:
         # Will always be printed, even for answer_keep to help with possible troubleshooting
         for filename in fragment_filenames:
