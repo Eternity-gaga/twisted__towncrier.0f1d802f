@@ -115,7 +115,6 @@ def traverse_for_config(path: str | None) -> tuple[str, Config]:
 
 def load_config(directory: str) -> Config | None:
     towncrier_toml = os.path.join(directory, "towncrier.toml")
-    pyproject_toml = os.path.join(directory, "pyproject.toml")
 
     if os.path.exists(towncrier_toml):
         config_file = towncrier_toml
