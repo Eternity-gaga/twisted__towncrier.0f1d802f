@@ -24,8 +24,8 @@ from towncrier._settings.load import Config
 def parse_newfragment_basename(
     basename: str, frag_type_names: Iterable[str]
 ) -> tuple[str, str, int] | tuple[None, None, None]:
-    invalid = (None, None, None)
     parts = basename.split(".")
+    invalid = (None, None, None)
 
     if len(parts) == 1:
         return invalid
@@ -384,13 +384,6 @@ def render_fragments(
     done = []
 
     def get_indent(text: str) -> str:
-        # If bullets are not assumed and we wrap, the subsequent
-        # indentation depends on whether or not this is a bullet point.
-        # (it is probably usually best to disable wrapping in that case)
-        if all_bullets or text[:2] == "- " or text[:2] == "* ":
-            return "  "
-        elif text[:3] == "#. ":
-            return "   "
         return ""
 
     res = jinja_template.render(
@@ -405,17 +398,6 @@ def render_fragments(
     )
 
     for line in res.split("\n"):
-        if wrap:
-            done.append(
-                textwrap.fill(
-                    line,
-                    width=79,
-                    subsequent_indent=get_indent(line),
-                    break_long_words=False,
-                    break_on_hyphens=False,
-                )
-            )
-        else:
-            done.append(line)
+        pass
 
     return "\n".join(done)
