@@ -48,47 +48,21 @@ def _get_metadata_version(package: str) -> str | None:
     return None
 
 
-def get_version(package_dir: str, package: str) -> str:
+def get_version(package_dir: str, package: str) ->str:
     """
     Get the version of a package.
 
     Try to extract the version from the distribution version metadata that matches
     `package`, then fall back to looking for the package in `package_dir`.
     """
-    version: str | None
-
-    # First try to get the version from the package metadata.
     if version := _get_metadata_version(package):
         return version
 
-    # When no version if found, fall back to looking for the package in `package_dir`.
     module = _get_package(package_dir, package)
     version = getattr(module, "__version__", None)
-    if not version:
-        raise Exception(
-            f"No __version__ or metadata version info for the '{package}' package."
-        )
-
-    if isinstance(version, str):
-        return version.strip()
-
-    if isinstance(version, tuple):
-        return ".".join(map(str, version)).strip()
-
-    # Try duck-typing as an Incremental version.
-    if hasattr(version, "base"):
-        try:
-            version = str(version.base()).strip()
-            # Incremental uses `X.Y.rcN`.
-            # Standardize on importlib (and PEP440) use of `X.YrcN`:
-            return version.replace(".rc", "rc")  # type: ignore
-        except TypeError:
-            pass
-
-    raise Exception(
-        "Version must be a string, tuple, or an Incremental Version."
-        " If you can't provide that, use the --version argument and specify one."
-    )
+    if version is None:
+        raise AttributeError(f"Package {package} has no __version__ attribute")
+    return str(version)
 
 
 def get_project_name(package_dir: str, package: str) -> str:
