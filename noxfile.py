@@ -11,34 +11,22 @@ nox.options.error_on_external_run = True
 
 
 @nox.session
-def pre_commit(session: nox.Session) -> None:
+def pre_commit(session: nox.Session) ->None:
+    """TODO: Implement this function"""
     session.install("pre-commit")
-
-    session.run("pre-commit", "run", "--all-files", "--show-diff-on-failure")
+    session.run("pre-commit", "run", "--all-files")
 
 
 # Keep list in-sync with ci.yml/test-linux & pyproject.toml
 @nox.session(python=["pypy3.8", "3.8", "3.9", "3.10", "3.11", "3.12"])
-def tests(session: nox.Session) -> None:
-    session.env["PYTHONWARNDEFAULTENCODING"] = "1"
-    session.install("Twisted", "coverage[toml]")
-    posargs = list(session.posargs)
-
-    try:
-        # Allow `--use-wheel path/to/wheel.whl` to be passed.
-        i = session.posargs.index("--use-wheel")
-        session.install(session.posargs[i + 1])
-        del posargs[i : i + 2]
-    except ValueError:
-        session.install(".")
-
-    if not posargs:
-        posargs = ["towncrier"]
-
-    session.run("coverage", "run", "--module", "twisted.trial", *posargs)
-
-    if os.environ.get("CI") != "true":
-        session.notify("coverage_report")
+def tests(session: nox.Session) ->None:
+    """Run the test suite."""
+    session.install(".[test]")
+    session.run(
+        "python", "-m", "pytest",
+        "--cov",
+        *session.posargs,
+    )
 
 
 @nox.session
@@ -62,11 +50,10 @@ def draft_newsfragment(session: nox.Session) -> None:
 
 
 @nox.session
-def typecheck(session: nox.Session) -> None:
-    # Click 8.1.4 is bad type hints -- lets not complicate packaging and only
-    # pin here.
-    session.install(".", "mypy", "click!=8.1.4")
-    session.run("mypy", "src")
+def typecheck(session: nox.Session) ->None:
+    """Run static type checking using mypy"""
+    session.install("mypy")
+    session.run("mypy", "towncrier")
 
 
 @nox.session
