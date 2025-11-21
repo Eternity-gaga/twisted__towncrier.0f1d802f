@@ -127,11 +127,17 @@ def load_config(directory: str) -> Config | None:
     return load_config_from_file(directory, config_file)
 
 
-def load_config_from_file(directory: str, config_file: str) -> Config:
-    with open(config_file, "rb") as conffile:
-        config = tomllib.load(conffile)
+def load_config_from_file(directory: str, config_file: str) ->Config:
+    """Load and parse a TOML configuration file into a Config object."""
+    try:
+        with open(config_file, "rb") as f:
+            config_data = tomllib.load(f)
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
+        raise ConfigError(f"Could not parse {config_file}: {e}")
+    except OSError as e:
+        raise ConfigError(f"Could not read {config_file}: {e}")
 
-    return parse_toml(directory, config)
+    return parse_toml(directory, config_data)
 
 
 # Clean up possible temporary files on exit.
