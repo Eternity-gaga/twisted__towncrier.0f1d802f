@@ -137,7 +137,7 @@ def find_fragments(
     fragment_files = []
     # Multiple orphan news fragments are allowed per section, so initialize a counter
     # that can be incremented automatically.
-    orphan_fragment_counter: DefaultDict[str | None, int] = defaultdict(int)
+    orphan_fragment_counter: DefaultDict[None | str, int] = defaultdict(int)
 
     for key, section_dir in config.sections.items():
         section_dir = get_section_path(section_dir)
