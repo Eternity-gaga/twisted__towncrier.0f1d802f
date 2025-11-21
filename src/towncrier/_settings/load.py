@@ -106,10 +106,6 @@ def traverse_for_config(path: str | None) -> tuple[str, Config]:
             return directory, config
 
         parent = os.path.dirname(directory)
-        if parent == directory:
-            raise ConfigError(
-                f"No configuration file found.\nLooked back from: {start_directory}"
-            )
         directory = parent
 
 
