@@ -24,14 +24,6 @@ def tests(session: nox.Session) -> None:
     session.install("Twisted", "coverage[toml]")
     posargs = list(session.posargs)
 
-    try:
-        # Allow `--use-wheel path/to/wheel.whl` to be passed.
-        i = session.posargs.index("--use-wheel")
-        session.install(session.posargs[i + 1])
-        del posargs[i : i + 2]
-    except ValueError:
-        session.install(".")
-
     if not posargs:
         posargs = ["towncrier"]
 

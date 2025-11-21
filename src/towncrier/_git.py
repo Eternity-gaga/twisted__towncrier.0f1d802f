@@ -28,8 +28,11 @@ def remove_files(fragment_filenames: list[str]) -> None:
         os.remove(unknown_fragment)
 
 
-def stage_newsfile(directory: str, filename: str) -> None:
-    call(["git", "add", os.path.join(directory, filename)])
+def stage_newsfile(directory: str, filename: str) ->None:
+    """TODO: Implement this function"""
+    filepath = os.path.join(directory, filename)
+    if os.path.isfile(filepath):
+        check_output(["git", "add", filepath], stderr=STDOUT)
 
 
 def get_remote_branches(base_directory: str) -> list[str]:
