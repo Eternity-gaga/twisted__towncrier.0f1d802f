@@ -30,33 +30,6 @@ def parse_newfragment_basename(
     if len(parts) == 1:
         return invalid
 
-    # There are at least 2 parts. Search for a valid category from the second
-    # part onwards starting at the back.
-    # The category is used as the reference point in the parts list to later
-    # infer the issue number and counter value.
-    for i in reversed(range(1, len(parts))):
-        if parts[i] in frag_type_names:
-            # Current part is a valid category according to given definitions.
-            category = parts[i]
-            # Use all previous parts as the issue number.
-            # NOTE: This allows news fragment names like fix-1.2.3.feature or
-            # something-cool.feature.ext for projects that don't use issue
-            # numbers in news fragment names.
-            issue = ".".join(parts[0:i]).strip()
-            # If the issue is an integer, remove any leading zeros (to resolve
-            # issue #126).
-            if issue.isdigit():
-                issue = str(int(issue))
-            counter = 0
-            # Use the following part as the counter if it exists and is a valid
-            # digit.
-            if len(parts) > (i + 1) and parts[i + 1].isdigit():
-                counter = int(parts[i + 1])
-            return issue, category, counter
-    else:
-        # No valid category found.
-        return invalid
-
 
 class FragmentsPath:
     """
