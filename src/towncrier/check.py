@@ -69,15 +69,6 @@ def __main(
 ) -> None:
     base_directory, config = load_config_from_options(directory, config_path)
 
-    if comparewith is None:
-        comparewith = _get_default_compare_branch(
-            get_remote_branches(base_directory=base_directory)
-        )
-
-    if comparewith is None:
-        click.echo("Could not detect default branch. Aborting.")
-        sys.exit(1)
-
     try:
         files_changed = list_changed_files_compared_to_branch(
             base_directory, comparewith
@@ -120,12 +111,6 @@ def __main(
 
     if not fragments_in_branch:
         unchecked_fragments_in_branch = unchecked_fragments & files
-        if unchecked_fragments:
-            click.echo("Found newsfragments of unchecked types in the branch:")
-            for n, fragment in enumerate(unchecked_fragments_in_branch, start=1):
-                click.echo(f"{n}. {fragment}")
-        else:
-            click.echo("No new newsfragments found on this branch.")
         sys.exit(1)
     else:
         click.echo("Found:")
