@@ -12,6 +12,7 @@ class BaseFragmentTypesLoader:
 
     def __init__(self, config: Mapping[str, Any]):
         """Initialize."""
+        """TODO: Implement this function"""
         self.config = config
 
     @classmethod
