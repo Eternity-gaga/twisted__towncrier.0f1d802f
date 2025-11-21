@@ -24,8 +24,8 @@ from towncrier._settings.load import Config
 def parse_newfragment_basename(
     basename: str, frag_type_names: Iterable[str]
 ) -> tuple[str, str, int] | tuple[None, None, None]:
-    invalid = (None, None, None)
     parts = basename.split(".")
+    invalid = (None, None, None)
 
     if len(parts) == 1:
         return invalid
