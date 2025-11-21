@@ -43,7 +43,6 @@ def append_to_newsfile(
     if *single_file* is True, add it to an existing file, otherwise create a
     fresh one.
     """
-    news_file = Path(directory) / filename
 
     header, prev_body = _figure_out_existing_content(
         news_file, start_string, single_file
@@ -65,9 +64,8 @@ def append_to_newsfile(
     )
 
 
-def _figure_out_existing_content(
-    news_file: Path, start_string: str, single_file: bool
-) -> tuple[str, str]:
+def _figure_out_existing_content(news_file: Path, start_string: str,
+    single_file: bool) ->tuple[str, str]:
     """
     Try to read *news_file* and split it into header (everything before
     *start_string*) and the old body (everything after *start_string*).
@@ -76,15 +74,16 @@ def _figure_out_existing_content(
 
     Empty file and per-release files have neither.
     """
-    if not single_file or not news_file.exists():
-        # Per-release news files always start empty.
-        # Non-existent files have no existing content.
-        return "", ""
-
-    content = Path(news_file).read_text(encoding="utf-8")
-
-    t = content.split(start_string, 1)
-    if len(t) == 2:
-        return f"{t[0].rstrip()}\n\n{start_string}\n", t[1].lstrip()
-
-    return "", content.lstrip()
+    if not single_file or not news_file.exists() or news_file.stat().st_size == 0:
+        return ("", "")
+    
+    content = news_file.read_text(encoding="utf-8")
+    
+    start_pos = content.find(start_string)
+    if start_pos == -1:
+        return ("", content)
+    
+    header = content[:start_pos]
+    body = content[start_pos + len(start_string):]
+    
+    return (header, body)
