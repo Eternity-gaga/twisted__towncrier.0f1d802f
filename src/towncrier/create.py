@@ -86,143 +86,46 @@ def _main(
     __main(ctx, directory, config, filename, edit, content, section)
 
 
-def __main(
-    ctx: click.Context,
-    directory: str | None,
-    config_path: str | None,
-    filename: str,
-    edit: bool | None,
-    content: str,
-    section: str | None,
-) -> None:
+def __main(ctx: click.Context, directory: (str | None), config_path: (str |
+    None), filename: str, edit: (bool | None), content: str, section: (str |
+    None)) ->None:
     """
     The main entry point.
     """
-    base_directory, config = load_config_from_options(directory, config_path)
-
-    filename_ext = ""
-    if config.create_add_extension:
-        ext = os.path.splitext(config.filename)[1]
-        if ext.lower() in (".rst", ".md"):
-            filename_ext = ext
-
-    section_provided = section is not None
-    if not section_provided:
-        # Get the default section.
-        if len(config.sections) == 1:
-            section = next(iter(config.sections))
-        else:
-            # If there are multiple sections then the first without a path is the default
-            # section, otherwise it's the first defined section.
-            for (
-                section_name,
-                section_dir,
-            ) in config.sections.items():  # pragma: no branch
-                if not section_dir:
-                    section = section_name
-                    break
-            if section is None:
-                section = list(config.sections.keys())[0]
-
-    if section not in config.sections:
-        # Raise a click exception with the correct parameter.
-        section_param = None
-        for p in ctx.command.params:  # pragma: no branch
-            if p.name == "section":
-                section_param = p
-                break
-        expected_sections = ", ".join(f"'{s}'" for s in config.sections)
-        raise click.BadParameter(
-            f"expected one of {expected_sections}",
-            param=section_param,
-        )
-    section = cast(str, section)
+    config = load_config_from_options(directory, config_path)
+    fragments_directory = FragmentsPath(
+        cast(str, directory if directory is not None else config.directory),
+        config,
+    )
 
     if not filename:
-        if not section_provided:
-            sections = list(config.sections)
-            if len(sections) > 1:
-                click.echo("Pick a section:")
-                default_section_index = None
-                for i, s in enumerate(sections):
-                    click.echo(f" {i+1}: {s or '(primary)'}")
-                    if not default_section_index and s == section:
-                        default_section_index = str(i + 1)
-                section_index = click.prompt(
-                    "Section",
-                    type=click.Choice([str(i + 1) for i in range(len(sections))]),
-                    default=default_section_index,
-                )
-                section = sections[int(section_index) - 1]
-        prompt = "Issue number"
-        # Add info about adding orphan if config is set.
-        if config.orphan_prefix:
-            prompt += f" (`{config.orphan_prefix}` if none)"
-        issue = click.prompt(prompt)
-        fragment_type = click.prompt(
-            "Fragment type",
-            type=click.Choice(list(config.types)),
-        )
-        filename = f"{issue}.{fragment_type}"
-        if edit is None and content == DEFAULT_CONTENT:
-            edit = True
+        raise click.UsageError("Filename must be provided")
 
-    file_dir, file_basename = os.path.split(filename)
-    if config.orphan_prefix and file_basename.startswith(f"{config.orphan_prefix}."):
-        # Append a random hex string to the orphan news fragment base name.
-        filename = os.path.join(
-            file_dir,
-            (
-                f"{config.orphan_prefix}{os.urandom(4).hex()}"
-                f"{file_basename[len(config.orphan_prefix):]}"
-            ),
-        )
-    filename_parts = filename.split(".")
-    if len(filename_parts) < 2 or (
-        filename_parts[-1] not in config.types
-        and filename_parts[-2] not in config.types
-    ):
-        raise click.BadParameter(
-            "Expected filename '{}' to be of format '{{name}}.{{type}}', "
-            "where '{{name}}' is an arbitrary slug and '{{type}}' is "
-            "one of: {}".format(filename, ", ".join(config.types))
-        )
-    if filename_parts[-1] in config.types and filename_ext:
-        filename += filename_ext
+    if filename == "+":
+        import secrets
+        filename = f"+{secrets.token_hex(4)}"
 
-    get_fragments_path = FragmentsPath(base_directory, config)
-    fragments_directory = get_fragments_path(section_directory=config.sections[section])
+    if section is not None:
+        fragments_directory = fragments_directory / section
 
-    if not os.path.exists(fragments_directory):
-        os.makedirs(fragments_directory)
+    path = fragments_directory / filename
 
-    segment_file = os.path.join(fragments_directory, filename)
+    if path.exists():
+        raise click.UsageError(f"File {path} already exists")
 
-    retry = 0
-    if filename.split(".")[-1] not in config.types:
-        filename, extra_ext = os.path.splitext(filename)
-    else:
-        extra_ext = ""
-    while os.path.exists(segment_file):
-        retry += 1
-        segment_file = os.path.join(
-            fragments_directory, f"{filename}.{retry}{extra_ext}"
-        )
+    fragments_directory.mkdir(parents=True, exist_ok=True)
+
+    if edit is None:
+        edit = content == DEFAULT_CONTENT
 
     if edit:
-        if content == DEFAULT_CONTENT:
-            content = ""
-        content = _get_news_content_from_user(content, extension=filename_ext)
-        if not content:
-            click.echo("Aborted creating news fragment due to empty message.")
-            ctx.exit(1)
+        content = _get_news_content_from_user(content)
 
-    add_newline = bool(
-        config.create_eof_newline and content and not content.endswith("\n")
-    )
-    Path(segment_file).write_text(content + "\n" * add_newline, encoding="utf-8")
+    if not content:
+        raise click.UsageError("Aborting creation of empty fragment")
 
-    click.echo(f"Created news fragment at {segment_file}")
+    path.write_text(content)
+    click.echo(f"Created news fragment at {path}")
 
 
 def _get_news_content_from_user(message: str, extension: str = "") -> str:
