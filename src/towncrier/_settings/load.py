@@ -74,17 +74,8 @@ def load_config_from_options(
 
     Returns a tuple of the base directory and the parsed Config instance.
     """
-    if config_path is None:
-        return traverse_for_config(directory)
 
     config_path = os.path.abspath(config_path)
-
-    # When a directory is provided (in addition to the config file), use it as the base
-    # directory. Otherwise use the directory containing the config file.
-    if directory is not None:
-        base_directory = os.path.abspath(directory)
-    else:
-        base_directory = os.path.dirname(config_path)
 
     if not os.path.isfile(config_path):
         raise ConfigError(f"Configuration file '{config_path}' not found.")
@@ -94,12 +85,6 @@ def load_config_from_options(
 
 
 def traverse_for_config(path: str | None) -> tuple[str, Config]:
-    """
-    Search for a configuration file in the current directory and all parent directories.
-
-    Returns the directory containing the configuration file and the parsed configuration.
-    """
-    start_directory = directory = os.path.abspath(path or os.getcwd())
     while True:
         config = load_config(directory)
         if config is not None:
@@ -111,6 +96,12 @@ def traverse_for_config(path: str | None) -> tuple[str, Config]:
                 f"No configuration file found.\nLooked back from: {start_directory}"
             )
         directory = parent
+    start_directory = directory = os.path.abspath(path or os.getcwd())
+    """
+    Search for a configuration file in the current directory and all parent directories.
+
+    Returns the directory containing the configuration file and the parsed configuration.
+    """
 
 
 def load_config(directory: str) -> Config | None:

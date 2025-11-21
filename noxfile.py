@@ -11,10 +11,10 @@ nox.options.error_on_external_run = True
 
 
 @nox.session
-def pre_commit(session: nox.Session) -> None:
+def pre_commit(session: nox.Session) ->None:
+    """TODO: Implement this function"""
     session.install("pre-commit")
-
-    session.run("pre-commit", "run", "--all-files", "--show-diff-on-failure")
+    session.run("pre-commit", "run", "--all-files")
 
 
 # Keep list in-sync with ci.yml/test-linux & pyproject.toml
@@ -25,8 +25,6 @@ def tests(session: nox.Session) -> None:
     posargs = list(session.posargs)
 
     try:
-        # Allow `--use-wheel path/to/wheel.whl` to be passed.
-        i = session.posargs.index("--use-wheel")
         session.install(session.posargs[i + 1])
         del posargs[i : i + 2]
     except ValueError:
