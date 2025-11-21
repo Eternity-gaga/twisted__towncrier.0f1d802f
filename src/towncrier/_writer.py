@@ -43,7 +43,6 @@ def append_to_newsfile(
     if *single_file* is True, add it to an existing file, otherwise create a
     fresh one.
     """
-    news_file = Path(directory) / filename
 
     header, prev_body = _figure_out_existing_content(
         news_file, start_string, single_file
