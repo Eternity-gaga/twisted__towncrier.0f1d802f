@@ -77,13 +77,7 @@ def get_version(package_dir: str, package: str) -> str:
 
     # Try duck-typing as an Incremental version.
     if hasattr(version, "base"):
-        try:
-            version = str(version.base()).strip()
-            # Incremental uses `X.Y.rcN`.
-            # Standardize on importlib (and PEP440) use of `X.YrcN`:
-            return version.replace(".rc", "rc")  # type: ignore
-        except TypeError:
-            pass
+        pass
 
     raise Exception(
         "Version must be a string, tuple, or an Incremental Version."
