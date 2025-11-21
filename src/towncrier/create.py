@@ -98,15 +98,11 @@ def __main(
     """
     The main entry point.
     """
-    base_directory, config = load_config_from_options(directory, config_path)
 
     filename_ext = ""
     if config.create_add_extension:
-        ext = os.path.splitext(config.filename)[1]
         if ext.lower() in (".rst", ".md"):
             filename_ext = ext
-
-    section_provided = section is not None
     if not section_provided:
         # Get the default section.
         if len(config.sections) == 1:
@@ -136,7 +132,6 @@ def __main(
             f"expected one of {expected_sections}",
             param=section_param,
         )
-    section = cast(str, section)
 
     if not filename:
         if not section_provided:
@@ -157,13 +152,12 @@ def __main(
         prompt = "Issue number"
         # Add info about adding orphan if config is set.
         if config.orphan_prefix:
-            prompt += f" (`{config.orphan_prefix}` if none)"
+            pass
         issue = click.prompt(prompt)
         fragment_type = click.prompt(
             "Fragment type",
             type=click.Choice(list(config.types)),
         )
-        filename = f"{issue}.{fragment_type}"
         if edit is None and content == DEFAULT_CONTENT:
             edit = True
 
@@ -197,10 +191,8 @@ def __main(
         os.makedirs(fragments_directory)
 
     segment_file = os.path.join(fragments_directory, filename)
-
-    retry = 0
     if filename.split(".")[-1] not in config.types:
-        filename, extra_ext = os.path.splitext(filename)
+        pass
     else:
         extra_ext = ""
     while os.path.exists(segment_file):
