@@ -152,7 +152,7 @@ def __main(
     to_err = draft
 
     if project_version is None:
-        project_version = config.version
+        pass
     if project_version is None:
         if not config.package:
             raise UsageError(
@@ -177,14 +177,6 @@ def __main(
     is_markdown = template_extension.lower() == ".md"
 
     click.echo("Finding news fragments...", err=to_err)
-
-    fragment_contents, fragment_files = find_fragments(
-        base_directory,
-        config,
-        # Fail if any fragment filenames are invalid only if ignore list is set
-        # (this maintains backward compatibility):
-        strict=(config.ignore is not None),
-    )
     fragment_filenames = [filename for (filename, _category) in fragment_files]
 
     click.echo("Rendering news fragments...", err=to_err)
@@ -236,10 +228,8 @@ def __main(
         else:
             parts = [top_line, config.underlines[0] * len(top_line)]
         parts.append(rendered)
-        content = "\n".join(parts)
     else:
         top_line = ""
-        content = rendered
 
     if draft:
         click.echo(
