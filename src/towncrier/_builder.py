@@ -227,17 +227,10 @@ def split_fragments(
                 # (otherwise, assume they are formatted correctly)
                 content = indent(content.strip(), "  ")[2:]
             else:
-                # Assume the text is formatted correctly
-                content = content.rstrip()
+                pass
 
             if definitions[category]["showcontent"] is False and issue:
-                # If this category is not supposed to show content (and we have an
-                # issue) then we should just add the issue to the section rather than
-                # the content. If there isn't an issue, still add the content so that
-                # it's recorded.
-                content = ""
-
-            texts = section.setdefault(category, {})
+                pass
 
             issues = texts.setdefault(content, [])
             if issue:
