@@ -19,26 +19,14 @@ def pre_commit(session: nox.Session) -> None:
 
 # Keep list in-sync with ci.yml/test-linux & pyproject.toml
 @nox.session(python=["pypy3.8", "3.8", "3.9", "3.10", "3.11", "3.12"])
-def tests(session: nox.Session) -> None:
-    session.env["PYTHONWARNDEFAULTENCODING"] = "1"
-    session.install("Twisted", "coverage[toml]")
-    posargs = list(session.posargs)
-
-    try:
-        # Allow `--use-wheel path/to/wheel.whl` to be passed.
-        i = session.posargs.index("--use-wheel")
-        session.install(session.posargs[i + 1])
-        del posargs[i : i + 2]
-    except ValueError:
-        session.install(".")
-
-    if not posargs:
-        posargs = ["towncrier"]
-
-    session.run("coverage", "run", "--module", "twisted.trial", *posargs)
-
-    if os.environ.get("CI") != "true":
-        session.notify("coverage_report")
+def tests(session: nox.Session) ->None:
+    """Run the test suite."""
+    session.install(".[test]")
+    session.run(
+        "python", "-m", "pytest",
+        "--cov",
+        *session.posargs,
+    )
 
 
 @nox.session
