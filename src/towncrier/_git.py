@@ -32,12 +32,20 @@ def stage_newsfile(directory: str, filename: str) -> None:
     call(["git", "add", os.path.join(directory, filename)])
 
 
-def get_remote_branches(base_directory: str) -> list[str]:
+def get_remote_branches(base_directory: str) ->list[str]:
+    """TODO: Implement this function"""
     output = check_output(
-        ["git", "branch", "-r"], cwd=base_directory, encoding="utf-8", stderr=STDOUT
+        ["git", "branch", "-r"],
+        cwd=base_directory,
+        encoding="utf-8",
+        stderr=STDOUT,
     )
-
-    return [branch.strip() for branch in output.strip().splitlines()]
+    branches = [
+        branch.strip().replace("origin/", "")
+        for branch in output.splitlines()
+        if branch.strip() and "->" not in branch
+    ]
+    return branches
 
 
 def list_changed_files_compared_to_branch(
