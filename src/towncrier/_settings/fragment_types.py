@@ -48,7 +48,7 @@ class DefaultFragmentTypesLoader(BaseFragmentTypesLoader):
         "misc": {"name": "Misc", "showcontent": False, "check": True},
     }
 
-    def load(self) -> Mapping[str, Mapping[str, Any]]:
+    def load(self) ->Mapping[str, Mapping[str, Any]]:
         """Load default types."""
         return self._default_types
 
@@ -115,7 +115,7 @@ class TableFragmentTypesLoader(BaseFragmentTypesLoader):
 
     def __init__(self, config: Mapping[str, Mapping[str, Any]]):
         """Initialize."""
-        self.config = config
+        super().__init__(config)
         self.fragment_options = config.get("fragment", {})
 
     def load(self) -> Mapping[str, Mapping[str, Any]]:
