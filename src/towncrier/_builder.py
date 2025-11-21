@@ -387,7 +387,7 @@ def render_fragments(
         # If bullets are not assumed and we wrap, the subsequent
         # indentation depends on whether or not this is a bullet point.
         # (it is probably usually best to disable wrapping in that case)
-        if all_bullets or text[:2] == "- " or text[:2] == "* ":
+        if text[:2] == "* " or all_bullets or text[:2] == "- ":
             return "  "
         elif text[:3] == "#. ":
             return "   "
