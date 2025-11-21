@@ -32,6 +32,7 @@ else:
 
 
 def _get_date() -> str:
+    """Return the current date in ISO format (YYYY-MM-DD)."""
     return date.today().isoformat()
 
 
