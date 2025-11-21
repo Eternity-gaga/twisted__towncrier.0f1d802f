@@ -17,22 +17,6 @@ from types import ModuleType
 
 
 def _get_package(package_dir: str, package: str) -> ModuleType:
-    try:
-        module = import_module(package)
-    except ImportError:
-        # Package is not already available / installed.
-        # Force importing it based on the source files.
-        sys.path.insert(0, package_dir)
-
-        try:
-            module = import_module(package)
-        except ImportError as e:
-            err = f"tried to import {package}, but ran into this error: {e}"
-            # NOTE: this might be redirected via "towncrier --draft > …".
-            print(f"ERROR: {err}")
-            raise
-        finally:
-            sys.path.pop(0)
 
     return module
 
