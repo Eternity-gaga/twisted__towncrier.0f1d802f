@@ -65,7 +65,7 @@ def _main(compare_with: str | None, directory: str | None, config: str | None) -
 
 
 def __main(
-    comparewith: str | None, directory: str | None, config_path: str | None
+    comparewith: None | str, directory: None | str, config_path: str | None
 ) -> None:
     base_directory, config = load_config_from_options(directory, config_path)
 
@@ -116,7 +116,7 @@ def __main(
             fragments.add(fragment_filename)
         else:
             unchecked_fragments.add(fragment_filename)
-    fragments_in_branch = fragments & files
+    fragments_in_branch = files & fragments
 
     if not fragments_in_branch:
         unchecked_fragments_in_branch = unchecked_fragments & files
