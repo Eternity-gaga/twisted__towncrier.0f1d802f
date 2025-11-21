@@ -7,7 +7,6 @@ from typing import Any, Iterable, Mapping
 
 class BaseFragmentTypesLoader:
     """Base class to load fragment types."""
-
     __metaclass__ = abc.ABCMeta
 
     def __init__(self, config: Mapping[str, Any]):
@@ -16,39 +15,30 @@ class BaseFragmentTypesLoader:
 
     @classmethod
     def factory(cls, config: Mapping[str, Any]) -> BaseFragmentTypesLoader:
-        fragment_types_class: type[BaseFragmentTypesLoader] = DefaultFragmentTypesLoader
-        fragment_types = config.get("fragment", {})
-        types_config = config.get("type", {})
-        if fragment_types:
-            fragment_types_class = TableFragmentTypesLoader
-        elif types_config:
-            fragment_types_class = ArrayFragmentTypesLoader
-
-        new = fragment_types_class(config)
-        return new
+        """Create appropriate loader instance based on config."""
+        if "type" in config:
+            return ArrayFragmentTypesLoader(config)
+        elif "fragment" in config:
+            return TableFragmentTypesLoader(config)
+        else:
+            return DefaultFragmentTypesLoader(config)
 
     @abc.abstractmethod
     def load(self) -> Mapping[str, Mapping[str, Any]]:
         """Load fragment types."""
+        pass
 
 
 class DefaultFragmentTypesLoader(BaseFragmentTypesLoader):
     """Default towncrier's fragment types."""
+    _default_types = {'feature': {'name': 'Features', 'showcontent': True,
+        'check': True}, 'bugfix': {'name': 'Bugfixes', 'showcontent': True,
+        'check': True}, 'doc': {'name': 'Improved Documentation',
+        'showcontent': True, 'check': True}, 'removal': {'name':
+        'Deprecations and Removals', 'showcontent': True, 'check': True},
+        'misc': {'name': 'Misc', 'showcontent': False, 'check': True}}
 
-    _default_types = {
-        # Keep in-sync with docs/tutorial.rst.
-        "feature": {"name": "Features", "showcontent": True, "check": True},
-        "bugfix": {"name": "Bugfixes", "showcontent": True, "check": True},
-        "doc": {"name": "Improved Documentation", "showcontent": True, "check": True},
-        "removal": {
-            "name": "Deprecations and Removals",
-            "showcontent": True,
-            "check": True,
-        },
-        "misc": {"name": "Misc", "showcontent": False, "check": True},
-    }
-
-    def load(self) -> Mapping[str, Mapping[str, Any]]:
+    def load(self) ->Mapping[str, Mapping[str, Any]]:
         """Load default types."""
         return self._default_types
 
