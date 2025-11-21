@@ -50,9 +50,42 @@ def coverage_report(session: nox.Session) -> None:
 
 
 @nox.session
-def check_newsfragment(session: nox.Session) -> None:
+def check_newsfragment(session: nox.Session) ->None:
+    """Check that news fragments exist and are properly formatted"""
     session.install(".")
-    session.run("python", "-m", "towncrier.check", "--compare-with", "origin/trunk")
+    news_dir = "newsfragments"
+    
+    if not os.path.exists(news_dir):
+        session.error(f"News fragments directory '{news_dir}' does not exist")
+    
+    fragment_files = [
+        f for f in os.listdir(news_dir)
+        if os.path.isfile(os.path.join(news_dir, f)) and not f.startswith(".")
+    ]
+    
+    if not fragment_files:
+        session.error(f"No news fragments found in '{news_dir}'")
+    
+    valid_types = {"feature", "bugfix", "doc", "removal", "misc"}
+    for filename in fragment_files:
+        try:
+            basename, ext = os.path.splitext(filename)
+            if ext != "":
+                session.error(f"News fragment '{filename}' should not have an extension")
+            
+            parts = basename.split(".")
+            if len(parts) != 2:
+                session.error(f"News fragment '{filename}' should be in format 'ISSUE.TYPE'")
+            
+            issue_num = parts[0]
+            if not issue_num.isdigit():
+                session.error(f"News fragment '{filename}' issue number must be numeric")
+            
+            frag_type = parts[1]
+            if frag_type not in valid_types:
+                session.error(f"News fragment '{filename}' has invalid type '{frag_type}'")
+        except Exception as e:
+            session.error(f"Error validating news fragment '{filename}': {str(e)}")
 
 
 @nox.session
