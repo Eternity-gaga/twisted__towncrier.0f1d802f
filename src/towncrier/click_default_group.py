@@ -110,21 +110,22 @@ class DefaultGroup(click.Group):
         return super().format_commands(ctx, formatter)
 
     def command(self, *args, **kwargs):
-        default = kwargs.pop("default", False)
-        decorator = super().command(*args, **kwargs)
-        if not default:
-            return decorator
-        warnings.warn(
-            "Use default param of DefaultGroup or " "set_default_command() instead",
-            DeprecationWarning,
-        )
-
-        def _decorator(f):
-            cmd = decorator(f)
-            self.set_default_command(cmd)
+        """A shortcut decorator for declaring and attaching a command to
+        the group.  This takes the same arguments as :func:`command` but
+        immediately registers the created command with this instance by
+        calling :meth:`add_command`.
+    
+        If default=True is passed, this command will be set as the default command.
+        """
+        default = kwargs.pop('default', False)
+    
+        def decorator(f):
+            cmd = super(DefaultGroup, self).command(*args, **kwargs)(f)
+            if default:
+                self.set_default_command(cmd)
             return cmd
-
-        return _decorator
+    
+        return decorator
 
 
 class DefaultCommandFormatter:
