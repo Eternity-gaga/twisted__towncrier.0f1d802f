@@ -42,11 +42,11 @@ def tests(session: nox.Session) -> None:
 
 
 @nox.session
-def coverage_report(session: nox.Session) -> None:
+def coverage_report(session: nox.Session) ->None:
+    """Generate coverage report from collected coverage data"""
     session.install("coverage[toml]")
-
-    session.run("coverage", "combine")
     session.run("coverage", "report")
+    session.run("coverage", "html")
 
 
 @nox.session
