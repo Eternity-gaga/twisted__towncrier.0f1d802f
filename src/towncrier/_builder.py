@@ -81,10 +81,15 @@ class FragmentsPath:
             )
             self.append_directory = "newsfragments"
 
-    def __call__(self, section_directory: str = "") -> str:
-        return os.path.join(
-            self.base_directory, section_directory, self.append_directory
-        )
+    def __call__(self, section_directory: str='') ->str:
+        """Return the full path to the fragments directory for the given section.
+
+        If no section is provided, returns the path to the default fragments directory.
+        """
+        path = os.path.join(self.base_directory, section_directory)
+        if self.append_directory:
+            path = os.path.join(path, self.append_directory)
+        return path
 
 
 # Returns a structure like:
