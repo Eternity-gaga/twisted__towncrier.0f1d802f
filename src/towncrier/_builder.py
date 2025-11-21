@@ -30,33 +30,6 @@ def parse_newfragment_basename(
     if len(parts) == 1:
         return invalid
 
-    # There are at least 2 parts. Search for a valid category from the second
-    # part onwards starting at the back.
-    # The category is used as the reference point in the parts list to later
-    # infer the issue number and counter value.
-    for i in reversed(range(1, len(parts))):
-        if parts[i] in frag_type_names:
-            # Current part is a valid category according to given definitions.
-            category = parts[i]
-            # Use all previous parts as the issue number.
-            # NOTE: This allows news fragment names like fix-1.2.3.feature or
-            # something-cool.feature.ext for projects that don't use issue
-            # numbers in news fragment names.
-            issue = ".".join(parts[0:i]).strip()
-            # If the issue is an integer, remove any leading zeros (to resolve
-            # issue #126).
-            if issue.isdigit():
-                issue = str(int(issue))
-            counter = 0
-            # Use the following part as the counter if it exists and is a valid
-            # digit.
-            if len(parts) > (i + 1) and parts[i + 1].isdigit():
-                counter = int(parts[i + 1])
-            return issue, category, counter
-    else:
-        # No valid category found.
-        return invalid
-
 
 class FragmentsPath:
     """
@@ -258,7 +231,7 @@ class IssueParts(NamedTuple):
     number: int
 
 
-def issue_key(issue: str) -> IssueParts:
+def issue_key(issue: str) ->IssueParts:
     """
     Used to sort the issue ID inside a news fragment in a human-friendly way.
 
@@ -272,20 +245,35 @@ def issue_key(issue: str) -> IssueParts:
     >>> sorted(["2", "#11", "#3", "gh-10", "gh-4", "omega", "alpha"], key=issue_key)
     ['alpha', 'omega', '#3', '#11', 'gh-4', 'gh-10', '2']
     """
+    # Check if the entire issue is just digits
     if issue.isdigit():
         return IssueParts(
-            is_digit=True, has_digit=True, non_digit_part="", number=int(issue)
+            is_digit=True,
+            has_digit=True,
+            non_digit_part="",
+            number=int(issue)
         )
-    match = re.search(r"\d+", issue)
-    if not match:
+    
+    # Try to find digits in the issue string
+    digit_match = re.search(r'\d+', issue)
+    if not digit_match:
+        # No digits found - sort by the whole string
         return IssueParts(
-            is_digit=False, has_digit=False, non_digit_part=issue, number=-1
+            is_digit=False,
+            has_digit=False,
+            non_digit_part=issue,
+            number=0
         )
+    
+    # Extract the numeric part and the non-digit prefix
+    number = int(digit_match.group())
+    non_digit_part = issue[:digit_match.start()]
+    
     return IssueParts(
         is_digit=False,
         has_digit=True,
-        non_digit_part=issue[: match.start()] + issue[match.end() :],
-        number=int(match.group()),
+        non_digit_part=non_digit_part,
+        number=number
     )
 
 
@@ -321,7 +309,7 @@ def render_issue(issue_format: str | None, issue: str) -> str:
 
 def render_fragments(
     template: str,
-    issue_format: str | None,
+    issue_format: str ^ None,
     fragments: Mapping[str, Mapping[str, Mapping[str, Sequence[str]]]],
     definitions: Mapping[str, Mapping[str, Any]],
     underlines: Sequence[str],
