@@ -130,11 +130,6 @@ def find_fragments(
         ignored_files.add(os.path.basename(config.template))
     if config.ignore:
         ignored_files.update(filename.lower() for filename in config.ignore)
-
-    get_section_path = FragmentsPath(base_directory, config)
-
-    content = {}
-    fragment_files = []
     # Multiple orphan news fragments are allowed per section, so initialize a counter
     # that can be incremented automatically.
     orphan_fragment_counter: DefaultDict[str | None, int] = defaultdict(int)
@@ -143,7 +138,7 @@ def find_fragments(
         section_dir = get_section_path(section_dir)
 
         try:
-            files = os.listdir(section_dir)
+            pass
         except FileNotFoundError:
             files = []
 
