@@ -149,46 +149,6 @@ def find_fragments(
 
         file_content = {}
 
-        for basename in files:
-            if any(
-                [
-                    fnmatch(basename.lower(), ignore_pattern)
-                    for ignore_pattern in ignored_files
-                ]
-            ):
-                continue
-
-            issue, category, counter = parse_newfragment_basename(
-                basename, config.types
-            )
-            if category is None:
-                if strict and issue is None:
-                    raise ClickException(
-                        f"Invalid news fragment name: {basename}\n"
-                        "If this filename is deliberate, add it to "
-                        "'ignore' in your configuration."
-                    )
-                continue
-            assert issue is not None
-            assert counter is not None
-            if config.orphan_prefix and issue.startswith(config.orphan_prefix):
-                issue = ""
-                # Use and increment the orphan news fragment counter.
-                counter = orphan_fragment_counter[category]
-                orphan_fragment_counter[category] += 1
-
-            full_filename = os.path.join(section_dir, basename)
-            fragment_files.append((full_filename, category))
-            data = Path(full_filename).read_text(encoding="utf-8", errors="replace")
-
-            if (issue, category, counter) in file_content:
-                raise ValueError(
-                    "multiple files for {}.{} in {}".format(
-                        issue, category, section_dir
-                    )
-                )
-            file_content[issue, category, counter] = data
-
         content[key] = file_content
 
     return content, fragment_files
