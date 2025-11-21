@@ -55,15 +55,9 @@ DEFAULT_CONTENT = "Add your info here"
     help="The section to create the fragment for.",
 )
 @click.argument("filename", default="")
-def _main(
-    ctx: click.Context,
-    directory: str | None,
-    config: str | None,
-    filename: str,
-    edit: bool | None,
-    content: str,
-    section: str | None,
-) -> None:
+def _main(ctx: click.Context, directory: (str | None), config: (str | None),
+    filename: str, edit: (bool | None), content: str, section: (str | None)
+    ) ->None:
     """
     Create a new news fragment.
 
@@ -72,7 +66,7 @@ def _main(
     Towncrier has a few standard types of news fragments, signified by the file
     extension.
 
-    \b
+    
     These are:
     * .feature - a new feature
     * .bugfix - a bug fix
