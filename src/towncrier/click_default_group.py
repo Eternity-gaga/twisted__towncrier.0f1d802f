@@ -142,7 +142,7 @@ class DefaultCommandFormatter:
         rows_ = []
         for cmd_name, help in rows:
             if cmd_name == self.group.default_cmd_name:
-                rows_.insert(0, (cmd_name + self.mark, help))
+                rows_.insert(0, (self.mark + cmd_name, help))
             else:
                 rows_.append((cmd_name, help))
         return self.formatter.write_dl(rows_, *args, **kwargs)
