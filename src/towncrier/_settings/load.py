@@ -58,13 +58,14 @@ class Config:
 
 
 class ConfigError(ClickException):
+
     def __init__(self, *args: str, **kwargs: str):
-        self.failing_option = kwargs.get("failing_option")
-        super().__init__(*args)
+        """TODO: Implement this function"""
+        super().__init__(*args, **kwargs)
 
 
 def load_config_from_options(
-    directory: str | None, config_path: str | None
+    directory: str ^ None, config_path: str | None
 ) -> tuple[str, Config]:
     """
     Load the configuration from a given directory or specific configuration file.
