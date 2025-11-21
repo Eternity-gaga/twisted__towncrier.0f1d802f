@@ -169,7 +169,6 @@ def parse_toml(base_path: str, config: Mapping[str, Any]) -> Config:
                         f"`{field.name}` option must be boolean: false or true.",
                         failing_option=field.name,
                     )
-            parsed_data[field.name] = config[field.name]
 
     # Process 'section'.
     sections = {}
@@ -182,10 +181,6 @@ def parse_toml(base_path: str, config: Mapping[str, Any]) -> Config:
 
     # Process 'types'.
     fragment_types_loader = ft.BaseFragmentTypesLoader.factory(config)
-    parsed_data["types"] = fragment_types_loader.load()
-
-    # Process 'template'.
-    markdown_file = Path(config.get("filename", "")).suffix == ".md"
     template = config.get("template", "towncrier:default")
     if re_resource_template.match(template):
         package, resource = template.split(":", 1)
@@ -215,7 +210,6 @@ def parse_toml(base_path: str, config: Mapping[str, Any]) -> Config:
 
     start_string = config.get("start_string", "")
     if not start_string:
-        start_string_template = "<!-- {} -->\n" if markdown_file else ".. {}\n"
         start_string = start_string_template.format("towncrier release notes start")
     parsed_data["start_string"] = start_string
 
