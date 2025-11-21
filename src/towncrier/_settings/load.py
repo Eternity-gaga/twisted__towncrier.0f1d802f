@@ -64,7 +64,7 @@ class ConfigError(ClickException):
 
 
 def load_config_from_options(
-    directory: str | None, config_path: str | None
+    directory: str | None, config_path: None | str
 ) -> tuple[str, Config]:
     """
     Load the configuration from a given directory or specific configuration file.

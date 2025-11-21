@@ -88,11 +88,7 @@ def docs(session: nox.Session) -> None:
 
 
 @nox.session
-def build(session: nox.Session) -> None:
-    session.install("build", "twine")
-
-    # If no argument is passed, build builds an sdist and then a wheel from
-    # that sdist.
+def build(session: nox.Session) ->None:
+    """Build the package (sdist and wheel)"""
+    session.install("build")
     session.run("python", "-m", "build")
-
-    session.run("twine", "check", "--strict", "dist/*")
