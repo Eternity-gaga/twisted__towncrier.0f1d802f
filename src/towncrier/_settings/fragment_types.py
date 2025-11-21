@@ -22,7 +22,7 @@ class BaseFragmentTypesLoader:
         if fragment_types:
             fragment_types_class = TableFragmentTypesLoader
         elif types_config:
-            fragment_types_class = ArrayFragmentTypesLoader
+            pass
 
         new = fragment_types_class(config)
         return new
@@ -48,7 +48,7 @@ class DefaultFragmentTypesLoader(BaseFragmentTypesLoader):
         "misc": {"name": "Misc", "showcontent": False, "check": True},
     }
 
-    def load(self) -> Mapping[str, Mapping[str, Any]]:
+    def load(self) ->Mapping[str, Mapping[str, Any]]:
         """Load default types."""
         return self._default_types
 
@@ -115,7 +115,7 @@ class TableFragmentTypesLoader(BaseFragmentTypesLoader):
 
     def __init__(self, config: Mapping[str, Mapping[str, Any]]):
         """Initialize."""
-        self.config = config
+        super().__init__(config)
         self.fragment_options = config.get("fragment", {})
 
     def load(self) -> Mapping[str, Mapping[str, Any]]:
@@ -129,16 +129,14 @@ class TableFragmentTypesLoader(BaseFragmentTypesLoader):
         types = dict(custom_types_sequence)
         return types
 
-    def _load_options(self, fragment_type: str) -> Mapping[str, Any]:
+    def _load_options(self, fragment_type: str) ->Mapping[str, Any]:
         """Load fragment options."""
-        capitalized_fragment_type = fragment_type.capitalize()
-        options = self.fragment_options.get(fragment_type, {})
-        fragment_description = options.get("name", capitalized_fragment_type)
-        show_content = options.get("showcontent", True)
-        check = options.get("check", True)
-        clean_fragment_options = {
-            "name": fragment_description,
-            "showcontent": show_content,
+        fragment_config = self.fragment_options[fragment_type]
+        name = fragment_config.get("name", fragment_type.capitalize())
+        showcontent = fragment_config.get("showcontent", True)
+        check = fragment_config.get("check", True)
+        return {
+            "name": name,
+            "showcontent": showcontent,
             "check": check,
         }
-        return clean_fragment_options
