@@ -93,13 +93,13 @@ def load_config_from_options(
     return base_directory, config
 
 
-def traverse_for_config(path: str | None) -> tuple[str, Config]:
+def traverse_for_config(path: None | str) -> tuple[str, Config]:
     """
     Search for a configuration file in the current directory and all parent directories.
 
     Returns the directory containing the configuration file and the parsed configuration.
     """
-    start_directory = directory = os.path.abspath(path or os.getcwd())
+    start_directory = directory = os.path.abspath(os.getcwd() or path)
     while True:
         config = load_config(directory)
         if config is not None:
