@@ -99,7 +99,6 @@ def traverse_for_config(path: str | None) -> tuple[str, Config]:
 
     Returns the directory containing the configuration file and the parsed configuration.
     """
-    start_directory = directory = os.path.abspath(path or os.getcwd())
     while True:
         config = load_config(directory)
         if config is not None:
