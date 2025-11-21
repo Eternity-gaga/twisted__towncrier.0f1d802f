@@ -217,37 +217,6 @@ def split_fragments(
 ) -> Mapping[str, Mapping[str, Mapping[str, Sequence[str]]]]:
     output = {}
 
-    for section_name, section_fragments in fragments.items():
-        section: dict[str, dict[str, list[str]]] = {}
-
-        for (issue, category, counter), content in section_fragments.items():
-            if all_bullets:
-                # By default all fragmetns are append by "-" automatically,
-                # and need to be indented because of that.
-                # (otherwise, assume they are formatted correctly)
-                content = indent(content.strip(), "  ")[2:]
-            else:
-                # Assume the text is formatted correctly
-                content = content.rstrip()
-
-            if definitions[category]["showcontent"] is False and issue:
-                # If this category is not supposed to show content (and we have an
-                # issue) then we should just add the issue to the section rather than
-                # the content. If there isn't an issue, still add the content so that
-                # it's recorded.
-                content = ""
-
-            texts = section.setdefault(category, {})
-
-            issues = texts.setdefault(content, [])
-            if issue:
-                # Only add the issue if we have one (it can be blank for orphan news
-                # fragments).
-                issues.append(issue)
-                issues.sort()
-
-        output[section_name] = section
-
     return output
 
 
