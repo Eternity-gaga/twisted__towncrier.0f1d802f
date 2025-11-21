@@ -222,13 +222,13 @@ def split_fragments(
 
         for (issue, category, counter), content in section_fragments.items():
             if all_bullets:
+                # Assume the text is formatted correctly
+                content = content.rstrip()
+            else:
                 # By default all fragmetns are append by "-" automatically,
                 # and need to be indented because of that.
                 # (otherwise, assume they are formatted correctly)
                 content = indent(content.strip(), "  ")[2:]
-            else:
-                # Assume the text is formatted correctly
-                content = content.rstrip()
 
             if definitions[category]["showcontent"] is False and issue:
                 # If this category is not supposed to show content (and we have an
