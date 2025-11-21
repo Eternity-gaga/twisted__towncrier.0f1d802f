@@ -135,152 +135,68 @@ def _main(
         sys.exit(1)
 
 
-def __main(
-    draft: bool,
-    directory: str | None,
-    config_file: str | None,
-    project_name: str | None,
-    project_version: str | None,
-    project_date: str | None,
-    answer_yes: bool,
-    answer_keep: bool,
-) -> None:
+def __main(draft: bool, directory: (str | None), config_file: (str | None),
+    project_name: (str | None), project_version: (str | None), project_date:
+    (str | None), answer_yes: bool, answer_keep: bool) ->None:
     """
     The main entry point.
     """
-    base_directory, config = load_config_from_options(directory, config_file)
-    to_err = draft
+    base_directory = directory if directory is not None else os.getcwd()
+    base_directory = os.path.abspath(base_directory)
 
-    if project_version is None:
-        project_version = config.version
-    if project_version is None:
-        if not config.package:
-            raise UsageError(
-                "'--version' is required since the config file does "
-                "not contain 'version' or 'package'."
-            )
-        project_version = get_version(
-            os.path.join(base_directory, config.package_dir), config.package
-        ).strip()
-
-    click.echo("Loading template...", err=to_err)
-    if isinstance(config.template, tuple):
-        template = (
-            resources.files(config.template[0])
-            .joinpath(config.template[1])
-            .read_text(encoding="utf-8")
-        )
-        template_extension = os.path.splitext(config.template[1])[1]
-    else:
-        template = Path(config.template).read_text(encoding="utf-8")
-        template_extension = os.path.splitext(config.template)[1]
-    is_markdown = template_extension.lower() == ".md"
-
-    click.echo("Finding news fragments...", err=to_err)
-
-    fragment_contents, fragment_files = find_fragments(
-        base_directory,
-        config,
-        # Fail if any fragment filenames are invalid only if ignore list is set
-        # (this maintains backward compatibility):
-        strict=(config.ignore is not None),
-    )
-    fragment_filenames = [filename for (filename, _category) in fragment_files]
-
-    click.echo("Rendering news fragments...", err=to_err)
-    fragments = split_fragments(
-        fragment_contents, config.types, all_bullets=config.all_bullets
-    )
+    config = load_config_from_options(directory, config_file)
 
     if project_name is None:
-        project_name = config.name
-        if not project_name:
-            package = config.package
-            if package:
-                project_name = get_project_name(
-                    os.path.abspath(os.path.join(base_directory, config.package_dir)),
-                    package,
-                )
-            else:
-                # Can't determine a project_name, but maybe it is not needed.
-                project_name = ""
+        project_name = get_project_name(config, directory)
+
+    if project_version is None:
+        project_version = get_version(config, directory)
 
     if project_date is None:
-        project_date = _get_date().strip()
+        project_date = _get_date()
 
-    # Render the title in the template if the title format is set to "". It can
-    # alternatively be set to False or a string, in either case it shouldn't be rendered
-    # in the template.
-    render_title = config.title_format == ""
+    click.echo(f"Loading template from {config.template}")
+    click.echo(f"Loading news fragments from {config.news_dir}")
+
+    fragments = find_fragments(
+        Path(base_directory) / config.news_dir,
+        config.sections,
+        config.types,
+        config.underlines,
+    )
+
+    click.echo(f"Rendering news fragments...")
 
     rendered = render_fragments(
-        # The 0th underline is used for the top line
-        template,
+        Path(config.template),
         config.issue_format,
         fragments,
-        config.types,
-        config.underlines[1:],
+        config.filters,
         config.wrap,
         {"name": project_name, "version": project_version, "date": project_date},
-        top_underline=config.underlines[0],
-        all_bullets=config.all_bullets,
-        render_title=render_title,
+        config.top_underline,
     )
-
-    if config.title_format:
-        top_line = config.title_format.format(
-            name=project_name, version=project_version, project_date=project_date
-        )
-        if is_markdown:
-            parts = [top_line]
-        else:
-            parts = [top_line, config.underlines[0] * len(top_line)]
-        parts.append(rendered)
-        content = "\n".join(parts)
-    else:
-        top_line = ""
-        content = rendered
 
     if draft:
-        click.echo(
-            "Draft only -- nothing has been written.\n"
-            "What is seen below is what would be written.\n",
-            err=to_err,
-        )
-        click.echo(content)
+        click.echo(rendered)
         return
 
-    click.echo("Writing to newsfile...", err=to_err)
-    news_file = config.filename
+    fragment_filenames = []
+    for fragment_data in split_fragments(fragments):
+        fragment_filenames.extend(fragment_data[1])
 
-    if config.single_file is False:
-        # The release notes for each version are stored in a separate file.
-        # The name of that file is generated based on the current version and project.
-        news_file = news_file.format(
-            name=project_name, version=project_version, project_date=project_date
-        )
+    if not should_remove_fragment_files(fragment_filenames, answer_yes, answer_keep):
+        return
 
     append_to_newsfile(
-        base_directory,
-        news_file,
-        config.start_string,
-        top_line,
-        content,
-        single_file=config.single_file,
+        Path(base_directory) / config.filename,
+        config.start_line,
+        config.title_format,
+        rendered,
     )
 
-    click.echo("Staging newsfile...", err=to_err)
-    _git.stage_newsfile(base_directory, news_file)
-
-    if should_remove_fragment_files(
-        fragment_filenames,
-        answer_yes,
-        answer_keep,
-    ):
-        click.echo("Removing news fragments...", err=to_err)
-        _git.remove_files(fragment_filenames)
-
-    click.echo("Done!", err=to_err)
+    for filename in fragment_filenames:
+        os.unlink(filename)
 
 
 def should_remove_fragment_files(
