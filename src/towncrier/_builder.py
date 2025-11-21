@@ -74,12 +74,8 @@ class FragmentsPath:
             self.base_directory = os.path.abspath(
                 os.path.join(base_directory, config.directory)
             )
-            self.append_directory = ""
         else:
-            self.base_directory = os.path.abspath(
-                os.path.join(base_directory, config.package_dir, config.package)
-            )
-            self.append_directory = "newsfragments"
+            pass
 
     def __call__(self, section_directory: str = "") -> str:
         return os.path.join(
