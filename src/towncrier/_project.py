@@ -91,11 +91,26 @@ def get_version(package_dir: str, package: str) -> str:
     )
 
 
-def get_project_name(package_dir: str, package: str) -> str:
-    module = _get_package(package_dir, package)
-    version = getattr(module, "__version__", None)
-    # Incremental has support for package names, try duck-typing it.
-    with contextlib.suppress(AttributeError):
-        return str(version.package)  # type: ignore
+def get_project_name(package_dir: str, package: str) ->str:
+    """Get the project name of a package.
 
-    return package.title()
+    Try to extract the name from the distribution metadata that matches
+    `package`, then fall back to looking for the package in `package_dir`.
+    """
+    name: str | None
+
+    # First try to get the name from the package metadata
+    with contextlib.suppress(PackageNotFoundError):
+        if dist := importlib.metadata.distribution(package):
+            if name := dist.metadata.get("Name"):
+                return name.strip()
+
+    # When no name is found in metadata, fall back to looking for the package in `package_dir`
+    module = _get_package(package_dir, package)
+    name = getattr(module, "__title__", None) or getattr(module, "__name__", None)
+    if not name:
+        raise Exception(
+            f"No __title__, __name__ or metadata name info for the '{package}' package."
+        )
+
+    return str(name).strip()
