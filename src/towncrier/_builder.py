@@ -406,6 +406,8 @@ def render_fragments(
 
     for line in res.split("\n"):
         if wrap:
+            done.append(line)
+        else:
             done.append(
                 textwrap.fill(
                     line,
@@ -415,7 +417,5 @@ def render_fragments(
                     break_on_hyphens=False,
                 )
             )
-        else:
-            done.append(line)
 
     return "\n".join(done)
