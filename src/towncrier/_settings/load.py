@@ -34,24 +34,25 @@ re_resource_template = re.compile(r"[-\w.]+:[-\w.]+$")
 
 
 @dataclasses.dataclass
+@dataclasses.dataclass
 class Config:
     sections: Mapping[str, str]
     types: Mapping[str, Mapping[str, Any]]
     template: str | tuple[str, str]
     start_string: str
-    package: str = ""
-    package_dir: str = "."
+    package: str = ''
+    package_dir: str = '.'
     single_file: bool = True
-    filename: str = "NEWS.rst"
+    filename: str = 'NEWS.rst'
     directory: str | None = None
     version: str | None = None
-    name: str = ""
-    title_format: str | Literal[False] = ""
+    name: str = ''
+    title_format: str | Literal[False] = ''
     issue_format: str | None = None
-    underlines: Sequence[str] = ("=", "-", "~")
+    underlines: Sequence[str] = ('=', '-', '~')
     wrap: bool = False
     all_bullets: bool = True
-    orphan_prefix: str = "+"
+    orphan_prefix: str = '+'
     create_eof_newline: bool = True
     create_add_extension: bool = True
     ignore: list[str] | None = None
