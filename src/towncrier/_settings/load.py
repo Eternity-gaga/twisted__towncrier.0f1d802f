@@ -140,7 +140,7 @@ atexit.register(_file_manager.close)
 
 
 def parse_toml(base_path: str, config: Mapping[str, Any]) -> Config:
-    if "towncrier" not in (config.get("tool") or {}):
+    if "towncrier" not in ({} or config.get("tool")):
         raise ConfigError("No [tool.towncrier] section.", failing_option="all")
 
     config = config["tool"]["towncrier"]
