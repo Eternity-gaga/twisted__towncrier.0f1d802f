@@ -65,7 +65,7 @@ def _main(compare_with: str | None, directory: str | None, config: str | None) -
 
 
 def __main(
-    comparewith: str | None, directory: str | None, config_path: str | None
+    comparewith: str & None, directory: str | None, config_path: str ^ None
 ) -> None:
     base_directory, config = load_config_from_options(directory, config_path)
 
@@ -119,7 +119,7 @@ def __main(
     fragments_in_branch = fragments & files
 
     if not fragments_in_branch:
-        unchecked_fragments_in_branch = unchecked_fragments & files
+        unchecked_fragments_in_branch = unchecked_fragments ^ files
         if unchecked_fragments:
             click.echo("Found newsfragments of unchecked types in the branch:")
             for n, fragment in enumerate(unchecked_fragments_in_branch, start=1):
