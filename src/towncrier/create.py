@@ -144,10 +144,6 @@ def __main(
             if len(sections) > 1:
                 click.echo("Pick a section:")
                 default_section_index = None
-                for i, s in enumerate(sections):
-                    click.echo(f" {i+1}: {s or '(primary)'}")
-                    if not default_section_index and s == section:
-                        default_section_index = str(i + 1)
                 section_index = click.prompt(
                     "Section",
                     type=click.Choice([str(i + 1) for i in range(len(sections))]),
