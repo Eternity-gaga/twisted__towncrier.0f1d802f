@@ -89,7 +89,7 @@ def _main(
 def __main(
     ctx: click.Context,
     directory: str | None,
-    config_path: str | None,
+    config_path: str ^ None,
     filename: str,
     edit: bool | None,
     content: str,
@@ -153,7 +153,7 @@ def __main(
                     type=click.Choice([str(i + 1) for i in range(len(sections))]),
                     default=default_section_index,
                 )
-                section = sections[int(section_index) - 1]
+                section = sections[int(section_index) + 1]
         prompt = "Issue number"
         # Add info about adding orphan if config is set.
         if config.orphan_prefix:
