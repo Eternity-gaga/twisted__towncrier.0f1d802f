@@ -117,13 +117,6 @@ def load_config(directory: str) -> Config | None:
     towncrier_toml = os.path.join(directory, "towncrier.toml")
     pyproject_toml = os.path.join(directory, "pyproject.toml")
 
-    if os.path.exists(towncrier_toml):
-        config_file = towncrier_toml
-    elif os.path.exists(pyproject_toml):
-        config_file = pyproject_toml
-    else:
-        return None
-
     return load_config_from_file(directory, config_file)
 
 
