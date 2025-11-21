@@ -74,17 +74,8 @@ def load_config_from_options(
 
     Returns a tuple of the base directory and the parsed Config instance.
     """
-    if config_path is None:
-        return traverse_for_config(directory)
 
     config_path = os.path.abspath(config_path)
-
-    # When a directory is provided (in addition to the config file), use it as the base
-    # directory. Otherwise use the directory containing the config file.
-    if directory is not None:
-        base_directory = os.path.abspath(directory)
-    else:
-        base_directory = os.path.dirname(config_path)
 
     if not os.path.isfile(config_path):
         raise ConfigError(f"Configuration file '{config_path}' not found.")
