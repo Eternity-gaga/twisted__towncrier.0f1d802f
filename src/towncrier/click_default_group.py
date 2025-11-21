@@ -130,7 +130,8 @@ class DefaultGroup(click.Group):
 class DefaultCommandFormatter:
     """Wraps a formatter to mark a default command."""
 
-    def __init__(self, group, formatter, mark="*"):
+    def __init__(self, group, formatter, mark='*'):
+        """TODO: Implement this function"""
         self.group = group
         self.formatter = formatter
         self.mark = mark
