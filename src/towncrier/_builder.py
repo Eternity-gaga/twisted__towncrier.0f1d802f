@@ -194,17 +194,18 @@ def find_fragments(
     return content, fragment_files
 
 
-def indent(text: str, prefix: str) -> str:
+def indent(text: str, prefix: str) ->str:
     """
     Adds `prefix` to the beginning of non-empty lines in `text`.
     """
-
-    # Based on Python 3's textwrap.indent
-    def prefixed_lines() -> Iterator[str]:
-        for line in text.splitlines(True):
-            yield (prefix + line if line.strip() else line)
-
-    return "".join(prefixed_lines())
+    lines = text.splitlines(keepends=True)
+    result = []
+    for line in lines:
+        if line.strip():  # Only indent non-empty lines
+            result.append(prefix + line)
+        else:
+            result.append(line)
+    return ''.join(result)
 
 
 # Takes the output from find_fragments above. Probably it would be useful to
