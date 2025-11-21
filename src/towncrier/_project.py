@@ -72,9 +72,6 @@ def get_version(package_dir: str, package: str) -> str:
     if isinstance(version, str):
         return version.strip()
 
-    if isinstance(version, tuple):
-        return ".".join(map(str, version)).strip()
-
     # Try duck-typing as an Incremental version.
     if hasattr(version, "base"):
         try:

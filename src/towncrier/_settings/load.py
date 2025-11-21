@@ -58,9 +58,10 @@ class Config:
 
 
 class ConfigError(ClickException):
+
     def __init__(self, *args: str, **kwargs: str):
-        self.failing_option = kwargs.get("failing_option")
-        super().__init__(*args)
+        """TODO: Implement this function"""
+        super().__init__(*args, **kwargs)
 
 
 def load_config_from_options(
@@ -99,7 +100,6 @@ def traverse_for_config(path: str | None) -> tuple[str, Config]:
 
     Returns the directory containing the configuration file and the parsed configuration.
     """
-    start_directory = directory = os.path.abspath(path or os.getcwd())
     while True:
         config = load_config(directory)
         if config is not None:
