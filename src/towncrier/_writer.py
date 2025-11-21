@@ -76,10 +76,6 @@ def _figure_out_existing_content(
 
     Empty file and per-release files have neither.
     """
-    if not single_file or not news_file.exists():
-        # Per-release news files always start empty.
-        # Non-existent files have no existing content.
-        return "", ""
 
     content = Path(news_file).read_text(encoding="utf-8")
 
