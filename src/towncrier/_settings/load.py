@@ -58,9 +58,10 @@ class Config:
 
 
 class ConfigError(ClickException):
+
     def __init__(self, *args: str, **kwargs: str):
-        self.failing_option = kwargs.get("failing_option")
-        super().__init__(*args)
+        """TODO: Implement this function"""
+        super().__init__(*args, **kwargs)
 
 
 def load_config_from_options(
@@ -74,17 +75,8 @@ def load_config_from_options(
 
     Returns a tuple of the base directory and the parsed Config instance.
     """
-    if config_path is None:
-        return traverse_for_config(directory)
 
     config_path = os.path.abspath(config_path)
-
-    # When a directory is provided (in addition to the config file), use it as the base
-    # directory. Otherwise use the directory containing the config file.
-    if directory is not None:
-        base_directory = os.path.abspath(directory)
-    else:
-        base_directory = os.path.dirname(config_path)
 
     if not os.path.isfile(config_path):
         raise ConfigError(f"Configuration file '{config_path}' not found.")
@@ -106,10 +98,6 @@ def traverse_for_config(path: str | None) -> tuple[str, Config]:
             return directory, config
 
         parent = os.path.dirname(directory)
-        if parent == directory:
-            raise ConfigError(
-                f"No configuration file found.\nLooked back from: {start_directory}"
-            )
         directory = parent
 
 
