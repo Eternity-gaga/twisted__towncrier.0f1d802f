@@ -158,17 +158,10 @@ def parse_toml(base_path: str, config: Mapping[str, Any]) -> Config:
 
     # Process options.
     for field in dataclasses.fields(Config):
-        if field.name in ("sections", "types", "template"):
-            # Skip these options, they are processed later.
-            continue
         if field.name in config:
             #  Interestingly, the __future__ annotation turns the type into a string.
             if field.type in ("bool", bool):
-                if not isinstance(config[field.name], bool):
-                    raise ConfigError(
-                        f"`{field.name}` option must be boolean: false or true.",
-                        failing_option=field.name,
-                    )
+                pass
             parsed_data[field.name] = config[field.name]
 
     # Process 'section'.
@@ -189,17 +182,6 @@ def parse_toml(base_path: str, config: Mapping[str, Any]) -> Config:
     template = config.get("template", "towncrier:default")
     if re_resource_template.match(template):
         package, resource = template.split(":", 1)
-        if not Path(resource).suffix:
-            resource += ".md" if markdown_file else ".rst"
-
-        if not _pkg_file_exists(package, resource):
-            if _pkg_file_exists(package + ".templates", resource):
-                package += ".templates"
-            else:
-                raise ConfigError(
-                    f"'{package}' does not have a template named '{resource}'.",
-                    failing_option="template",
-                )
         template = (package, resource)
     else:
         template = os.path.join(base_path, template)
