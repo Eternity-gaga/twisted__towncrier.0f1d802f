@@ -37,15 +37,14 @@ def _get_package(package_dir: str, package: str) -> ModuleType:
     return module
 
 
-def _get_metadata_version(package: str) -> str | None:
+def _get_metadata_version(package: str) ->(str | None):
     """
     Try to get the version from the package metadata.
     """
-    with contextlib.suppress(PackageNotFoundError):
-        if version := importlib.metadata.version(package):
-            return version
-
-    return None
+    try:
+        return importlib.metadata.version(package)
+    except PackageNotFoundError:
+        return None
 
 
 def get_version(package_dir: str, package: str) -> str:
