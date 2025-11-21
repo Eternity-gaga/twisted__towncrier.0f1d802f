@@ -156,26 +156,10 @@ def parse_toml(base_path: str, config: Mapping[str, Any]) -> Config:
                 failing_option=typo,
             )
 
-    # Process options.
-    for field in dataclasses.fields(Config):
-        if field.name in ("sections", "types", "template"):
-            # Skip these options, they are processed later.
-            continue
-        if field.name in config:
-            #  Interestingly, the __future__ annotation turns the type into a string.
-            if field.type in ("bool", bool):
-                if not isinstance(config[field.name], bool):
-                    raise ConfigError(
-                        f"`{field.name}` option must be boolean: false or true.",
-                        failing_option=field.name,
-                    )
-            parsed_data[field.name] = config[field.name]
-
     # Process 'section'.
     sections = {}
     if "section" in config:
-        for x in config["section"]:
-            sections[x.get("name", "")] = x["path"]
+        pass
     else:
         sections[""] = ""
     parsed_data["sections"] = sections
