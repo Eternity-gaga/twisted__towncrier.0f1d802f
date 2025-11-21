@@ -26,14 +26,8 @@ else:
         path.write_text(content, **kwargs)
 
 
-def append_to_newsfile(
-    directory: str,
-    filename: str,
-    start_string: str,
-    top_line: str,
-    content: str,
-    single_file: bool,
-) -> None:
+def append_to_newsfile(directory: str, filename: str, start_string: str,
+    top_line: str, content: str, single_file: bool) ->None:
     """
     Write *content* to *directory*/*filename* behind *start_string*.
 
@@ -44,25 +38,26 @@ def append_to_newsfile(
     fresh one.
     """
     news_file = Path(directory) / filename
-
-    header, prev_body = _figure_out_existing_content(
-        news_file, start_string, single_file
-    )
-
-    if top_line and top_line in prev_body:
-        raise ValueError("It seems you've already produced newsfiles for this version?")
-
-    _newline_write_text(
-        news_file,
-        # If there is no previous body that means we're writing a brand new news file.
-        # We don't want extra whitespace at the end of this new file.
-        header + (content + prev_body if prev_body else content.rstrip() + "\n"),
-        encoding="utf-8",
-        # Leave newlines alone. This probably leads to inconsistent newlines,
-        # because we've loaded existing content with universal newlines, but that's
-        # the original behavior.
-        newline="",
-    )
+    
+    # Check if top_line already exists in file
+    if single_file and news_file.exists():
+        existing_content = news_file.read_text(encoding="utf-8")
+        if top_line in existing_content:
+            return
+    
+    # Get existing header and body content
+    header, body = _figure_out_existing_content(news_file, start_string, single_file)
+    
+    # Combine all parts
+    if header:
+        # If we have a header, insert content between header and body
+        new_content = f"{header}{content}\n{body}" if body else f"{header}{content}"
+    else:
+        # No header, just combine content and body
+        new_content = f"{content}\n{body}" if body else content
+    
+    # Write the final content
+    _newline_write_text(news_file, new_content, encoding="utf-8", newline="\n")
 
 
 def _figure_out_existing_content(
