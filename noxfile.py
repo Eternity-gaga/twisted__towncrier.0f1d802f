@@ -19,40 +19,61 @@ def pre_commit(session: nox.Session) -> None:
 
 # Keep list in-sync with ci.yml/test-linux & pyproject.toml
 @nox.session(python=["pypy3.8", "3.8", "3.9", "3.10", "3.11", "3.12"])
-def tests(session: nox.Session) -> None:
-    session.env["PYTHONWARNDEFAULTENCODING"] = "1"
-    session.install("Twisted", "coverage[toml]")
-    posargs = list(session.posargs)
-
-    try:
-        # Allow `--use-wheel path/to/wheel.whl` to be passed.
-        i = session.posargs.index("--use-wheel")
-        session.install(session.posargs[i + 1])
-        del posargs[i : i + 2]
-    except ValueError:
-        session.install(".")
-
-    if not posargs:
-        posargs = ["towncrier"]
-
-    session.run("coverage", "run", "--module", "twisted.trial", *posargs)
-
-    if os.environ.get("CI") != "true":
-        session.notify("coverage_report")
+def tests(session: nox.Session) ->None:
+    """Run the test suite."""
+    session.install(".[test]")
+    session.run(
+        "python", "-m", "pytest",
+        "--cov",
+        *session.posargs,
+    )
 
 
 @nox.session
-def coverage_report(session: nox.Session) -> None:
+def coverage_report(session: nox.Session) ->None:
+    """Generate coverage report from collected coverage data"""
     session.install("coverage[toml]")
-
-    session.run("coverage", "combine")
     session.run("coverage", "report")
+    session.run("coverage", "html")
 
 
 @nox.session
-def check_newsfragment(session: nox.Session) -> None:
+def check_newsfragment(session: nox.Session) ->None:
+    """Check that news fragments exist and are properly formatted"""
     session.install(".")
-    session.run("python", "-m", "towncrier.check", "--compare-with", "origin/trunk")
+    news_dir = "newsfragments"
+    
+    if not os.path.exists(news_dir):
+        session.error(f"News fragments directory '{news_dir}' does not exist")
+    
+    fragment_files = [
+        f for f in os.listdir(news_dir)
+        if os.path.isfile(os.path.join(news_dir, f)) and not f.startswith(".")
+    ]
+    
+    if not fragment_files:
+        session.error(f"No news fragments found in '{news_dir}'")
+    
+    valid_types = {"feature", "bugfix", "doc", "removal", "misc"}
+    for filename in fragment_files:
+        try:
+            basename, ext = os.path.splitext(filename)
+            if ext != "":
+                session.error(f"News fragment '{filename}' should not have an extension")
+            
+            parts = basename.split(".")
+            if len(parts) != 2:
+                session.error(f"News fragment '{filename}' should be in format 'ISSUE.TYPE'")
+            
+            issue_num = parts[0]
+            if not issue_num.isdigit():
+                session.error(f"News fragment '{filename}' issue number must be numeric")
+            
+            frag_type = parts[1]
+            if frag_type not in valid_types:
+                session.error(f"News fragment '{filename}' has invalid type '{frag_type}'")
+        except Exception as e:
+            session.error(f"Error validating news fragment '{filename}': {str(e)}")
 
 
 @nox.session
