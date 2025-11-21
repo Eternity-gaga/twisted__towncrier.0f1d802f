@@ -56,9 +56,10 @@ def check_newsfragment(session: nox.Session) -> None:
 
 
 @nox.session
-def draft_newsfragment(session: nox.Session) -> None:
+def draft_newsfragment(session: nox.Session) ->None:
+    """Create a new news fragment for project changes."""
     session.install(".")
-    session.run("python", "-m", "towncrier.build", "--draft")
+    session.run("python", "-m", "towncrier", "draft", "--edit", "--dir", "news")
 
 
 @nox.session
