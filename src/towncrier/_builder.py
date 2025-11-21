@@ -210,45 +210,45 @@ def indent(text: str, prefix: str) -> str:
 # Takes the output from find_fragments above. Probably it would be useful to
 # add an example output here. Next time someone digs deep enough to figure it
 # out, please do so...
-def split_fragments(
-    fragments: Mapping[str, Mapping[tuple[str, str, int], str]],
-    definitions: Mapping[str, Mapping[str, Any]],
-    all_bullets: bool = True,
-) -> Mapping[str, Mapping[str, Mapping[str, Sequence[str]]]]:
-    output = {}
+def split_fragments(fragments: Mapping[str, Mapping[tuple[str, str, int],
+    str]], definitions: Mapping[str, Mapping[str, Any]], all_bullets: bool=True
+    ) ->Mapping[str, Mapping[str, Mapping[str, Sequence[str]]]]:
+    """Split fragments into a structured format for rendering.
+    
+    Args:
+        fragments: Dictionary mapping sections to their fragments, where each
+            fragment is keyed by (issue, category, counter) and contains text.
+        definitions: Dictionary mapping category names to their definitions.
+        all_bullets: Whether to preserve all bullet points (unused in current impl).
+    
+    Returns:
+        A nested dictionary structure organized by section -> category -> text -> issues.
+    """
+    result: dict[str, dict[str, dict[str, list[str]]]] = {}
 
     for section_name, section_fragments in fragments.items():
-        section: dict[str, dict[str, list[str]]] = {}
+        section_dict: dict[str, dict[str, list[str]]] = {}
+        result[section_name] = section_dict
 
-        for (issue, category, counter), content in section_fragments.items():
-            if all_bullets:
-                # By default all fragmetns are append by "-" automatically,
-                # and need to be indented because of that.
-                # (otherwise, assume they are formatted correctly)
-                content = indent(content.strip(), "  ")[2:]
-            else:
-                # Assume the text is formatted correctly
-                content = content.rstrip()
+        # Group fragments by category first
+        category_groups: dict[str, dict[str, list[str]]] = defaultdict(
+            lambda: defaultdict(list)
+        )
 
-            if definitions[category]["showcontent"] is False and issue:
-                # If this category is not supposed to show content (and we have an
-                # issue) then we should just add the issue to the section rather than
-                # the content. If there isn't an issue, still add the content so that
-                # it's recorded.
-                content = ""
+        for (issue, category, _), text in section_fragments.items():
+            # Normalize text by stripping whitespace
+            normalized_text = text.strip()
+            if normalized_text:
+                category_groups[category][normalized_text].append(issue)
 
-            texts = section.setdefault(category, {})
+        # Convert defaultdict to regular dict and sort categories
+        for category, text_groups in category_groups.items():
+            section_dict[category] = {
+                text: sorted(issues, key=issue_key)
+                for text, issues in text_groups.items()
+            }
 
-            issues = texts.setdefault(content, [])
-            if issue:
-                # Only add the issue if we have one (it can be blank for orphan news
-                # fragments).
-                issues.append(issue)
-                issues.sort()
-
-        output[section_name] = section
-
-    return output
+    return result
 
 
 class IssueParts(NamedTuple):
