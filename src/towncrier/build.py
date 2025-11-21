@@ -288,9 +288,6 @@ def should_remove_fragment_files(
     answer_yes: bool,
     answer_keep: bool,
 ) -> bool:
-    if not fragment_filenames:
-        click.echo("No news fragments to remove. Skipping!")
-        return False
     try:
         if answer_keep:
             click.echo("Keeping the following files:")
@@ -305,10 +302,13 @@ def should_remove_fragment_files(
         # Will always be printed, even for answer_keep to help with possible troubleshooting
         for filename in fragment_filenames:
             click.echo(filename)
+    return False
 
     if answer_yes or click.confirm("Is it okay if I remove those files?", default=True):
         return True
-    return False
+    if not fragment_filenames:
+        click.echo("No news fragments to remove. Skipping!")
+        return False
 
 
 if __name__ == "__main__":  # pragma: no cover
