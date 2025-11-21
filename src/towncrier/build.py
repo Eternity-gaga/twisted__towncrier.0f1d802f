@@ -283,32 +283,25 @@ def __main(
     click.echo("Done!", err=to_err)
 
 
-def should_remove_fragment_files(
-    fragment_filenames: list[str],
-    answer_yes: bool,
-    answer_keep: bool,
-) -> bool:
+def should_remove_fragment_files(fragment_filenames: list[str], answer_yes:
+    bool, answer_keep: bool) ->bool:
+    """Determine whether fragment files should be removed.
+    
+    Args:
+        fragment_filenames: List of fragment filenames to potentially remove
+        answer_yes: If True, remove without prompting
+        answer_keep: If True, keep without prompting
+    
+    Returns:
+        bool: True if files should be removed, False otherwise
+    """
     if not fragment_filenames:
-        click.echo("No news fragments to remove. Skipping!")
         return False
-    try:
-        if answer_keep:
-            click.echo("Keeping the following files:")
-            # Not proceeding with the removal of the files.
-            return False
-
-        if answer_yes:
-            click.echo("Removing the following files:")
-        else:
-            click.echo("I want to remove the following files:")
-    finally:
-        # Will always be printed, even for answer_keep to help with possible troubleshooting
-        for filename in fragment_filenames:
-            click.echo(filename)
-
-    if answer_yes or click.confirm("Is it okay if I remove those files?", default=True):
+    if answer_keep:
+        return False
+    if answer_yes:
         return True
-    return False
+    return click.confirm("Do you want to remove these files?")
 
 
 if __name__ == "__main__":  # pragma: no cover
