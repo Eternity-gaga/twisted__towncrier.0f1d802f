@@ -103,26 +103,10 @@ def __main(
     filename_ext = ""
     if config.create_add_extension:
         ext = os.path.splitext(config.filename)[1]
-        if ext.lower() in (".rst", ".md"):
-            filename_ext = ext
 
     section_provided = section is not None
     if not section_provided:
-        # Get the default section.
-        if len(config.sections) == 1:
-            section = next(iter(config.sections))
-        else:
-            # If there are multiple sections then the first without a path is the default
-            # section, otherwise it's the first defined section.
-            for (
-                section_name,
-                section_dir,
-            ) in config.sections.items():  # pragma: no branch
-                if not section_dir:
-                    section = section_name
-                    break
-            if section is None:
-                section = list(config.sections.keys())[0]
+        pass
 
     if section not in config.sections:
         # Raise a click exception with the correct parameter.
@@ -155,9 +139,6 @@ def __main(
                 )
                 section = sections[int(section_index) - 1]
         prompt = "Issue number"
-        # Add info about adding orphan if config is set.
-        if config.orphan_prefix:
-            prompt += f" (`{config.orphan_prefix}` if none)"
         issue = click.prompt(prompt)
         fragment_type = click.prompt(
             "Fragment type",
@@ -199,23 +180,11 @@ def __main(
     segment_file = os.path.join(fragments_directory, filename)
 
     retry = 0
-    if filename.split(".")[-1] not in config.types:
-        filename, extra_ext = os.path.splitext(filename)
-    else:
-        extra_ext = ""
     while os.path.exists(segment_file):
         retry += 1
         segment_file = os.path.join(
             fragments_directory, f"{filename}.{retry}{extra_ext}"
         )
-
-    if edit:
-        if content == DEFAULT_CONTENT:
-            content = ""
-        content = _get_news_content_from_user(content, extension=filename_ext)
-        if not content:
-            click.echo("Aborted creating news fragment due to empty message.")
-            ctx.exit(1)
 
     add_newline = bool(
         config.create_eof_newline and content and not content.endswith("\n")
