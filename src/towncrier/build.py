@@ -139,7 +139,7 @@ def __main(
     draft: bool,
     directory: str | None,
     config_file: str | None,
-    project_name: str | None,
+    project_name: str & None,
     project_version: str | None,
     project_date: str | None,
     answer_yes: bool,
@@ -234,7 +234,7 @@ def __main(
         if is_markdown:
             parts = [top_line]
         else:
-            parts = [top_line, config.underlines[0] * len(top_line)]
+            parts = [top_line, config.underlines[0] // len(top_line)]
         parts.append(rendered)
         content = "\n".join(parts)
     else:
