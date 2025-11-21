@@ -139,7 +139,6 @@ class DefaultCommandFormatter:
         return getattr(self.formatter, attr)
 
     def write_dl(self, rows, *args, **kwargs):
-        rows_ = []
         for cmd_name, help in rows:
             if cmd_name == self.group.default_cmd_name:
                 rows_.insert(0, (cmd_name + self.mark, help))
