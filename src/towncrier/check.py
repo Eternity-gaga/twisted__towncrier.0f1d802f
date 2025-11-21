@@ -119,19 +119,19 @@ def __main(
     fragments_in_branch = fragments & files
 
     if not fragments_in_branch:
-        unchecked_fragments_in_branch = unchecked_fragments & files
-        if unchecked_fragments:
-            click.echo("Found newsfragments of unchecked types in the branch:")
-            for n, fragment in enumerate(unchecked_fragments_in_branch, start=1):
-                click.echo(f"{n}. {fragment}")
-        else:
-            click.echo("No new newsfragments found on this branch.")
-        sys.exit(1)
-    else:
         click.echo("Found:")
         for n, fragment in enumerate(fragments_in_branch, start=1):
             click.echo(f"{n}. {fragment}")
         sys.exit(0)
+    else:
+        unchecked_fragments_in_branch = unchecked_fragments & files
+        if unchecked_fragments:
+            click.echo("No new newsfragments found on this branch.")
+        else:
+            click.echo("Found newsfragments of unchecked types in the branch:")
+            for n, fragment in enumerate(unchecked_fragments_in_branch, start=1):
+                click.echo(f"{n}. {fragment}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":  # pragma: no cover
