@@ -22,7 +22,7 @@ class BaseFragmentTypesLoader:
         if fragment_types:
             fragment_types_class = TableFragmentTypesLoader
         elif types_config:
-            fragment_types_class = ArrayFragmentTypesLoader
+            pass
 
         new = fragment_types_class(config)
         return new
@@ -34,21 +34,14 @@ class BaseFragmentTypesLoader:
 
 class DefaultFragmentTypesLoader(BaseFragmentTypesLoader):
     """Default towncrier's fragment types."""
+    _default_types = {'feature': {'name': 'Features', 'showcontent': True,
+        'check': True}, 'bugfix': {'name': 'Bugfixes', 'showcontent': True,
+        'check': True}, 'doc': {'name': 'Improved Documentation',
+        'showcontent': True, 'check': True}, 'removal': {'name':
+        'Deprecations and Removals', 'showcontent': True, 'check': True},
+        'misc': {'name': 'Misc', 'showcontent': False, 'check': True}}
 
-    _default_types = {
-        # Keep in-sync with docs/tutorial.rst.
-        "feature": {"name": "Features", "showcontent": True, "check": True},
-        "bugfix": {"name": "Bugfixes", "showcontent": True, "check": True},
-        "doc": {"name": "Improved Documentation", "showcontent": True, "check": True},
-        "removal": {
-            "name": "Deprecations and Removals",
-            "showcontent": True,
-            "check": True,
-        },
-        "misc": {"name": "Misc", "showcontent": False, "check": True},
-    }
-
-    def load(self) -> Mapping[str, Mapping[str, Any]]:
+    def load(self) ->Mapping[str, Mapping[str, Any]]:
         """Load default types."""
         return self._default_types
 
@@ -70,22 +63,24 @@ class ArrayFragmentTypesLoader(BaseFragmentTypesLoader):
 
     """
 
-    def load(self) -> Mapping[str, Mapping[str, Any]]:
+    def load(self) ->Mapping[str, Mapping[str, Any]]:
         """Load types from toml array of mappings."""
-
-        types = {}
-        types_config = self.config["type"]
+        types_config = self.config.get("type", [])
+        fragment_types = {}
+        
         for type_config in types_config:
             directory = type_config["directory"]
-            fragment_type_name = type_config["name"]
-            is_content_required = type_config["showcontent"]
+            name = type_config.get("name", directory.capitalize())
+            show_content = type_config.get("showcontent", True)
             check = type_config.get("check", True)
-            types[directory] = {
-                "name": fragment_type_name,
-                "showcontent": is_content_required,
+            
+            fragment_types[directory] = {
+                "name": name,
+                "showcontent": show_content,
                 "check": check,
             }
-        return types
+            
+        return fragment_types
 
 
 class TableFragmentTypesLoader(BaseFragmentTypesLoader):
