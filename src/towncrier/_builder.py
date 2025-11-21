@@ -105,93 +105,49 @@ class FragmentsPath:
 # ]
 #
 # We should really use attrs.
-def find_fragments(
-    base_directory: str,
-    config: Config,
-    strict: bool,
-) -> tuple[Mapping[str, Mapping[tuple[str, str, int], str]], list[tuple[str, str]]]:
+def find_fragments(base_directory: str, config: Config, strict: bool) ->tuple[
+    Mapping[str, Mapping[tuple[str, str, int], str]], list[tuple[str, str]]]:
     """
     Sections are a dictonary of section names to paths.
 
     If strict, raise ClickException if any fragments have an invalid name.
     """
-    ignored_files = {
-        ".gitignore",
-        ".gitkeep",
-        ".keep",
-        "readme",
-        "readme.md",
-        "readme.rst",
-    }
-    if isinstance(config.template, str):
-        # Template can be a tuple of (package_name, resource_name).
-        #
-        # See https://github.com/twisted/towncrier/issues/634
-        ignored_files.add(os.path.basename(config.template))
-    if config.ignore:
-        ignored_files.update(filename.lower() for filename in config.ignore)
+    fragments: DefaultDict[str, DefaultDict[tuple[str, str, int], str]] = defaultdict(
+        lambda: defaultdict(str)
+    )
+    fragment_filenames = []
 
-    get_section_path = FragmentsPath(base_directory, config)
+    fragments_path = FragmentsPath(base_directory, config)
+    frag_type_names = list(config.types)
 
-    content = {}
-    fragment_files = []
-    # Multiple orphan news fragments are allowed per section, so initialize a counter
-    # that can be incremented automatically.
-    orphan_fragment_counter: DefaultDict[str | None, int] = defaultdict(int)
+    for section in config.sections:
+        section_dir = fragments_path(section)
+        if not os.path.exists(section_dir):
+            continue
 
-    for key, section_dir in config.sections.items():
-        section_dir = get_section_path(section_dir)
-
-        try:
-            files = os.listdir(section_dir)
-        except FileNotFoundError:
-            files = []
-
-        file_content = {}
-
-        for basename in files:
-            if any(
-                [
-                    fnmatch(basename.lower(), ignore_pattern)
-                    for ignore_pattern in ignored_files
-                ]
-            ):
+        for basename in os.listdir(section_dir):
+            path = os.path.join(section_dir, basename)
+            if not os.path.isfile(path):
                 continue
 
             issue, category, counter = parse_newfragment_basename(
-                basename, config.types
+                basename, frag_type_names
             )
-            if category is None:
-                if strict and issue is None:
+
+            if issue is None or category is None:
+                if strict:
                     raise ClickException(
-                        f"Invalid news fragment name: {basename}\n"
-                        "If this filename is deliberate, add it to "
-                        "'ignore' in your configuration."
+                        f"Invalid news fragment filename '{basename}' in section '{section}'"
                     )
                 continue
-            assert issue is not None
-            assert counter is not None
-            if config.orphan_prefix and issue.startswith(config.orphan_prefix):
-                issue = ""
-                # Use and increment the orphan news fragment counter.
-                counter = orphan_fragment_counter[category]
-                orphan_fragment_counter[category] += 1
 
-            full_filename = os.path.join(section_dir, basename)
-            fragment_files.append((full_filename, category))
-            data = Path(full_filename).read_text(encoding="utf-8", errors="replace")
+            with open(path, encoding="utf-8") as f:
+                content = f.read().strip()
 
-            if (issue, category, counter) in file_content:
-                raise ValueError(
-                    "multiple files for {}.{} in {}".format(
-                        issue, category, section_dir
-                    )
-                )
-            file_content[issue, category, counter] = data
+            fragments[section][(issue, category, counter)] = content
+            fragment_filenames.append((path, category))
 
-        content[key] = file_content
-
-    return content, fragment_files
+    return dict(fragments), fragment_filenames
 
 
 def indent(text: str, prefix: str) -> str:
