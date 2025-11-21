@@ -78,15 +78,6 @@ def __main(
         click.echo("Could not detect default branch. Aborting.")
         sys.exit(1)
 
-    try:
-        files_changed = list_changed_files_compared_to_branch(
-            base_directory, comparewith
-        )
-    except CalledProcessError as e:
-        click.echo("git produced output while failing:")
-        click.echo(e.output)
-        raise
-
     if not files_changed:
         click.echo(
             f"On {comparewith} branch, or no diffs, so no newsfragment required."
