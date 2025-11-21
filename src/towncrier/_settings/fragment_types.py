@@ -12,6 +12,7 @@ class BaseFragmentTypesLoader:
 
     def __init__(self, config: Mapping[str, Any]):
         """Initialize."""
+        """TODO: Implement this function"""
         self.config = config
 
     @classmethod
@@ -21,8 +22,6 @@ class BaseFragmentTypesLoader:
         types_config = config.get("type", {})
         if fragment_types:
             fragment_types_class = TableFragmentTypesLoader
-        elif types_config:
-            fragment_types_class = ArrayFragmentTypesLoader
 
         new = fragment_types_class(config)
         return new
@@ -48,7 +47,7 @@ class DefaultFragmentTypesLoader(BaseFragmentTypesLoader):
         "misc": {"name": "Misc", "showcontent": False, "check": True},
     }
 
-    def load(self) -> Mapping[str, Mapping[str, Any]]:
+    def load(self) ->Mapping[str, Mapping[str, Any]]:
         """Load default types."""
         return self._default_types
 
