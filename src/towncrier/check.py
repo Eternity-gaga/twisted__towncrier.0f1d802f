@@ -64,74 +64,53 @@ def _main(compare_with: str | None, directory: str | None, config: str | None) -
     __main(compare_with, directory, config)
 
 
-def __main(
-    comparewith: str | None, directory: str | None, config_path: str | None
-) -> None:
-    base_directory, config = load_config_from_options(directory, config_path)
-
-    if comparewith is None:
-        comparewith = _get_default_compare_branch(
-            get_remote_branches(base_directory=base_directory)
-        )
-
-    if comparewith is None:
-        click.echo("Could not detect default branch. Aborting.")
+def __main(comparewith: (str | None), directory: (str | None), config_path:
+    (str | None)) ->None:
+    """TODO: Implement this function"""
+    base_directory = directory if directory is not None else os.getcwd()
+    
+    try:
+        branches = get_remote_branches()
+    except CalledProcessError:
+        print("fatal: not a git repository")
         sys.exit(1)
+
+    if comparewith is None:
+        comparewith = _get_default_compare_branch(branches)
+        if comparewith is None:
+            print("fatal: no default branch found to compare against (origin/main or origin/master)")
+            sys.exit(1)
 
     try:
-        files_changed = list_changed_files_compared_to_branch(
-            base_directory, comparewith
-        )
-    except CalledProcessError as e:
-        click.echo("git produced output while failing:")
-        click.echo(e.output)
-        raise
-
-    if not files_changed:
-        click.echo(
-            f"On {comparewith} branch, or no diffs, so no newsfragment required."
-        )
-        sys.exit(0)
-
-    files = {os.path.abspath(path) for path in files_changed}
-
-    click.echo("Looking at these files:")
-    click.echo("----")
-    for n, change in enumerate(files, start=1):
-        click.echo(f"{n}. {change}")
-    click.echo("----")
-
-    # This will fail if any fragment files have an invalid name:
-    all_fragment_files = find_fragments(base_directory, config, strict=True)[1]
-
-    news_file = os.path.normpath(os.path.join(base_directory, config.filename))
-    if news_file in files:
-        click.echo("Checks SKIPPED: news file changes detected.")
-        sys.exit(0)
-
-    fragments = set()  # will only include fragments of types that are checked
-    unchecked_fragments = set()  # will include fragments of types that are not checked
-    for fragment_filename, category in all_fragment_files:
-        if config.types[category]["check"]:
-            fragments.add(fragment_filename)
-        else:
-            unchecked_fragments.add(fragment_filename)
-    fragments_in_branch = fragments & files
-
-    if not fragments_in_branch:
-        unchecked_fragments_in_branch = unchecked_fragments & files
-        if unchecked_fragments:
-            click.echo("Found newsfragments of unchecked types in the branch:")
-            for n, fragment in enumerate(unchecked_fragments_in_branch, start=1):
-                click.echo(f"{n}. {fragment}")
-        else:
-            click.echo("No new newsfragments found on this branch.")
+        changed_files = list_changed_files_compared_to_branch(comparewith)
+    except CalledProcessError:
+        print(f"fatal: branch {comparewith} not found")
         sys.exit(1)
-    else:
-        click.echo("Found:")
-        for n, fragment in enumerate(fragments_in_branch, start=1):
-            click.echo(f"{n}. {fragment}")
-        sys.exit(0)
+
+    config = load_config_from_options(base_directory, config_path)
+    fragment_directory = os.path.join(base_directory, config.sections.get("dir", "changes"))
+
+    fragments = find_fragments(fragment_directory, config.sections)
+
+    if not fragments:
+        print("No fragments found.")
+        sys.exit(1)
+
+    fragment_filenames = {fragment.name for fragment in fragments}
+    changed_fragment_filenames = set()
+
+    for filename in changed_files:
+        basename = os.path.basename(filename)
+        if basename in fragment_filenames:
+            changed_fragment_filenames.add(basename)
+
+    if not changed_fragment_filenames:
+        print(f"No fragments found on branch (compared to {comparewith}).")
+        sys.exit(1)
+
+    print(f"Found {len(changed_fragment_filenames)} fragments (compared to {comparewith}):")
+    for fragment in sorted(changed_fragment_filenames):
+        print(f"- {fragment}")
 
 
 if __name__ == "__main__":  # pragma: no cover

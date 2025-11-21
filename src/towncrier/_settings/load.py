@@ -77,8 +77,6 @@ def load_config_from_options(
     if config_path is None:
         return traverse_for_config(directory)
 
-    config_path = os.path.abspath(config_path)
-
     # When a directory is provided (in addition to the config file), use it as the base
     # directory. Otherwise use the directory containing the config file.
     if directory is not None:

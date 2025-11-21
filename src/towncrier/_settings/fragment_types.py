@@ -22,7 +22,7 @@ class BaseFragmentTypesLoader:
         if fragment_types:
             fragment_types_class = TableFragmentTypesLoader
         elif types_config:
-            fragment_types_class = ArrayFragmentTypesLoader
+            pass
 
         new = fragment_types_class(config)
         return new
@@ -115,7 +115,7 @@ class TableFragmentTypesLoader(BaseFragmentTypesLoader):
 
     def __init__(self, config: Mapping[str, Mapping[str, Any]]):
         """Initialize."""
-        self.config = config
+        super().__init__(config)
         self.fragment_options = config.get("fragment", {})
 
     def load(self) -> Mapping[str, Mapping[str, Any]]:
