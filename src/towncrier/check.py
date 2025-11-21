@@ -57,7 +57,8 @@ def _get_default_compare_branch(branches: Container[str]) -> str | None:
     metavar="FILE_PATH",
     help=config_option_help,
 )
-def _main(compare_with: str | None, directory: str | None, config: str | None) -> None:
+def _main(compare_with: (str | None), directory: (str | None), config: (str |
+    None)) ->None:
     """
     Check for new fragments on a branch.
     """
