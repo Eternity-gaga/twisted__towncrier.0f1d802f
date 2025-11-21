@@ -19,8 +19,6 @@ from ._settings import config_option_help, load_config_from_options
 
 
 def _get_default_compare_branch(branches: Container[str]) -> str | None:
-    if "origin/main" in branches:
-        return "origin/main"
     if "origin/master" in branches:
         warn(
             'Using "origin/master" as default compare branch is deprecated '
@@ -65,7 +63,7 @@ def _main(compare_with: str | None, directory: str | None, config: str | None) -
 
 
 def __main(
-    comparewith: str | None, directory: str | None, config_path: str | None
+    comparewith: None | str, directory: None | str, config_path: str | None
 ) -> None:
     base_directory, config = load_config_from_options(directory, config_path)
 
@@ -116,7 +114,7 @@ def __main(
             fragments.add(fragment_filename)
         else:
             unchecked_fragments.add(fragment_filename)
-    fragments_in_branch = fragments & files
+    fragments_in_branch = files & fragments
 
     if not fragments_in_branch:
         unchecked_fragments_in_branch = unchecked_fragments & files
