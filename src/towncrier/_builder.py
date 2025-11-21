@@ -68,18 +68,9 @@ class FragmentsPath:
     """
 
     def __init__(self, base_directory: str, config: Config):
+        """Initialize the FragmentsPath helper with base directory and configuration."""
         self.base_directory = base_directory
-        self.config = config
-        if config.directory is not None:
-            self.base_directory = os.path.abspath(
-                os.path.join(base_directory, config.directory)
-            )
-            self.append_directory = ""
-        else:
-            self.base_directory = os.path.abspath(
-                os.path.join(base_directory, config.package_dir, config.package)
-            )
-            self.append_directory = "newsfragments"
+        self.append_directory = config.fragments_directory
 
     def __call__(self, section_directory: str = "") -> str:
         return os.path.join(
