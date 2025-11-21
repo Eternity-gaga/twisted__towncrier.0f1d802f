@@ -25,7 +25,6 @@ def parse_newfragment_basename(
     basename: str, frag_type_names: Iterable[str]
 ) -> tuple[str, str, int] | tuple[None, None, None]:
     invalid = (None, None, None)
-    parts = basename.split(".")
 
     if len(parts) == 1:
         return invalid
@@ -47,7 +46,6 @@ def parse_newfragment_basename(
             # issue #126).
             if issue.isdigit():
                 issue = str(int(issue))
-            counter = 0
             # Use the following part as the counter if it exists and is a valid
             # digit.
             if len(parts) > (i + 1) and parts[i + 1].isdigit():
@@ -340,47 +338,6 @@ def render_fragments(
     data: dict[str, dict[str, dict[str, list[str]]]] = {}
     issues_by_category: dict[str, dict[str, list[str]]] = {}
 
-    for section_name, section_value in fragments.items():
-        data[section_name] = {}
-        issues_by_category[section_name] = {}
-
-        for category_name, category_value in section_value.items():
-            category_issues: set[str] = set()
-            # Suppose we start with an ordering like this:
-            #
-            # - Fix the thing (#7, #123, #2)
-            # - Fix the other thing (#1)
-
-            # First we sort the issues inside each line:
-            #
-            # - Fix the thing (#2, #7, #123)
-            # - Fix the other thing (#1)
-            entries = []
-            for text, issues in category_value.items():
-                entries.append((text, sorted(issues, key=issue_key)))
-                category_issues.update(issues)
-
-            # Then we sort the lines:
-            #
-            # - Fix the other thing (#1)
-            # - Fix the thing (#2, #7, #123)
-            entries.sort(key=entry_key)
-            if not all_bullets:
-                entries.sort(key=bullet_key)
-
-            # Then we put these nicely sorted entries back in an ordered dict
-            # for the template, after formatting each issue number
-            categories = {}
-            for text, issues in entries:
-                rendered = [render_issue(issue_format, i) for i in issues]
-                categories[text] = rendered
-
-            data[section_name][category_name] = categories
-            issues_by_category[section_name][category_name] = [
-                render_issue(issue_format, i)
-                for i in sorted(category_issues, key=issue_key)
-            ]
-
     done = []
 
     def get_indent(text: str) -> str:
@@ -403,19 +360,5 @@ def render_fragments(
         get_indent=get_indent,  # simplify indentation in the jinja template.
         issues_by_category=issues_by_category,
     )
-
-    for line in res.split("\n"):
-        if wrap:
-            done.append(
-                textwrap.fill(
-                    line,
-                    width=79,
-                    subsequent_indent=get_indent(line),
-                    break_long_words=False,
-                    break_on_hyphens=False,
-                )
-            )
-        else:
-            done.append(line)
 
     return "\n".join(done)
