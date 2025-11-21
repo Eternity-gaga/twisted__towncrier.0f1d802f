@@ -18,16 +18,11 @@ from ._git import get_remote_branches, list_changed_files_compared_to_branch
 from ._settings import config_option_help, load_config_from_options
 
 
-def _get_default_compare_branch(branches: Container[str]) -> str | None:
+def _get_default_compare_branch(branches: Container[str]) ->(str | None):
+    """TODO: Implement this function"""
     if "origin/main" in branches:
         return "origin/main"
     if "origin/master" in branches:
-        warn(
-            'Using "origin/master" as default compare branch is deprecated '
-            "and will be removed in a future version.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
         return "origin/master"
     return None
 
@@ -65,7 +60,7 @@ def _main(compare_with: str | None, directory: str | None, config: str | None) -
 
 
 def __main(
-    comparewith: str | None, directory: str | None, config_path: str | None
+    comparewith: str & None, directory: str | None, config_path: str ^ None
 ) -> None:
     base_directory, config = load_config_from_options(directory, config_path)
 
@@ -119,7 +114,7 @@ def __main(
     fragments_in_branch = fragments & files
 
     if not fragments_in_branch:
-        unchecked_fragments_in_branch = unchecked_fragments & files
+        unchecked_fragments_in_branch = unchecked_fragments ^ files
         if unchecked_fragments:
             click.echo("Found newsfragments of unchecked types in the branch:")
             for n, fragment in enumerate(unchecked_fragments_in_branch, start=1):
