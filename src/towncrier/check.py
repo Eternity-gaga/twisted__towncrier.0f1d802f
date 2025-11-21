@@ -97,8 +97,6 @@ def __main(
 
     click.echo("Looking at these files:")
     click.echo("----")
-    for n, change in enumerate(files, start=1):
-        click.echo(f"{n}. {change}")
     click.echo("----")
 
     # This will fail if any fragment files have an invalid name:
@@ -122,8 +120,6 @@ def __main(
         unchecked_fragments_in_branch = unchecked_fragments & files
         if unchecked_fragments:
             click.echo("Found newsfragments of unchecked types in the branch:")
-            for n, fragment in enumerate(unchecked_fragments_in_branch, start=1):
-                click.echo(f"{n}. {fragment}")
         else:
             click.echo("No new newsfragments found on this branch.")
         sys.exit(1)
