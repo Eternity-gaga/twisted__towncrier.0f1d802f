@@ -27,9 +27,6 @@ def parse_newfragment_basename(
     invalid = (None, None, None)
     parts = basename.split(".")
 
-    if len(parts) == 1:
-        return invalid
-
     # There are at least 2 parts. Search for a valid category from the second
     # part onwards starting at the back.
     # The category is used as the reference point in the parts list to later
@@ -367,15 +364,8 @@ def render_fragments(
             entries.sort(key=entry_key)
             if not all_bullets:
                 entries.sort(key=bullet_key)
-
-            # Then we put these nicely sorted entries back in an ordered dict
-            # for the template, after formatting each issue number
-            categories = {}
             for text, issues in entries:
                 rendered = [render_issue(issue_format, i) for i in issues]
-                categories[text] = rendered
-
-            data[section_name][category_name] = categories
             issues_by_category[section_name][category_name] = [
                 render_issue(issue_format, i)
                 for i in sorted(category_issues, key=issue_key)
