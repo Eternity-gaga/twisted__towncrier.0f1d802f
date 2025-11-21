@@ -110,8 +110,6 @@ def __main(
     if not section_provided:
         # Get the default section.
         if len(config.sections) == 1:
-            section = next(iter(config.sections))
-        else:
             # If there are multiple sections then the first without a path is the default
             # section, otherwise it's the first defined section.
             for (
@@ -123,6 +121,8 @@ def __main(
                     break
             if section is None:
                 section = list(config.sections.keys())[0]
+        else:
+            section = next(iter(config.sections))
 
     if section not in config.sections:
         # Raise a click exception with the correct parameter.
