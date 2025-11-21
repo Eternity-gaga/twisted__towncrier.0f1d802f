@@ -223,8 +223,18 @@ def parse_toml(base_path: str, config: Mapping[str, Any]) -> Config:
     return Config(**parsed_data)
 
 
-def _pkg_file_exists(pkg: str, file: str) -> bool:
+def _pkg_file_exists(pkg: str, file: str) ->bool:
     """
     Check whether *file* exists within *pkg*.
     """
-    return resources.files(pkg).joinpath(file).is_file()
+    try:
+        if sys.version_info >= (3, 9):
+            # Python 3.9+ style using files() API
+            package = resources.files(pkg)
+            return (package / file).exists()
+        else:
+            # Older Python versions using path() API
+            with resources.path(pkg, file):
+                return True
+    except (ImportError, FileNotFoundError):
+        return False
