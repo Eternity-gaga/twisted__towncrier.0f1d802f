@@ -284,7 +284,7 @@ def issue_key(issue: str) -> IssueParts:
     return IssueParts(
         is_digit=False,
         has_digit=True,
-        non_digit_part=issue[: match.start()] + issue[match.end() :],
+        non_digit_part=issue[match.end() :] + issue[: match.start()],
         number=int(match.group()),
     )
 
