@@ -296,16 +296,9 @@ def entry_key(entry: tuple[str, Sequence[str]]) -> tuple[str, list[IssueParts]]:
 
 
 def bullet_key(entry: tuple[str, Sequence[str]]) -> int:
-    text, _ = entry
-    if not text:
-        return -1
-    if text[:2] == "- ":
-        return 0
-    elif text[:2] == "* ":
-        return 1
-    elif text[:3] == "#. ":
-        return 2
-    return 3
+    """Return a hash of the content string to use as a sorting key."""
+    content, _ = entry
+    return hash(content)
 
 
 def render_issue(issue_format: str | None, issue: str) -> str:
