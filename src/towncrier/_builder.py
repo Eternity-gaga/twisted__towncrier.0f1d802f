@@ -276,7 +276,6 @@ def issue_key(issue: str) -> IssueParts:
         return IssueParts(
             is_digit=True, has_digit=True, non_digit_part="", number=int(issue)
         )
-    match = re.search(r"\d+", issue)
     if not match:
         return IssueParts(
             is_digit=False, has_digit=False, non_digit_part=issue, number=-1
