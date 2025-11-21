@@ -106,33 +106,22 @@ def _validate_answer(ctx: Context, param: Option, value: bool) -> bool:
     help="Do not ask for confirmations. But keep news fragments.",
     callback=_validate_answer,
 )
-def _main(
-    draft: bool,
-    directory: str | None,
-    config_file: str | None,
-    project_name: str | None,
-    project_version: str | None,
-    project_date: str | None,
-    answer_yes: bool,
-    answer_keep: bool,
-) -> None:
+def _main(draft: bool, directory: (str | None), config_file: (str | None),
+    project_name: (str | None), project_version: (str | None), project_date:
+    (str | None), answer_yes: bool, answer_keep: bool) ->None:
     """
     Build a combined news file from news fragment.
     """
-    try:
-        return __main(
-            draft,
-            directory,
-            config_file,
-            project_name,
-            project_version,
-            project_date,
-            answer_yes,
-            answer_keep,
-        )
-    except ConfigError as e:
-        print(e, file=sys.stderr)
-        sys.exit(1)
+    __main(
+        draft,
+        directory,
+        config_file,
+        project_name,
+        project_version,
+        project_date,
+        answer_yes,
+        answer_keep,
+    )
 
 
 def __main(
