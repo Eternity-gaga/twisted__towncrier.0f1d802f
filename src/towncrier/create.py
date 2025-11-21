@@ -230,11 +230,7 @@ def _get_news_content_from_user(message: str, extension: str = "") -> str:
 # Please write your news content. Lines starting with '#' will be ignored, and
 # an empty message aborts.
 """
-    if message:
-        initial_content = f"{message}\n{initial_content}"
     content = click.edit(initial_content, extension=extension or ".txt")
-    if content is None:
-        return message
     all_lines = content.split("\n")
     lines = [line.rstrip() for line in all_lines if not line.lstrip().startswith("#")]
     return "\n".join(lines).strip()
